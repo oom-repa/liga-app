@@ -1,9 +1,10 @@
 import { and, eq } from "drizzle-orm";
-import { currentUser, requireUser } from "./auth";
+import { currentUser, isAdmin, requireUser } from "./auth";
 import { db } from "./db";
 import { teamMembers, userRoles, type Role } from "./schema";
 
 // Oprávnění (v původním zadání RLS) se vynucují tady na serveru.
+// Organizátor = e-mail v env ADMIN_EMAILS (requireAdmin v lib/auth.ts); ostatní role jsou v tabulce user_roles.
 
 export const ROLE_LABELS: Record<Role, string> = {
   organizer: "Organizátor",
@@ -20,14 +21,17 @@ export async function myRoles() {
   const [member] = await db().select().from(teamMembers).where(eq(teamMembers.userId, user.id));
   return {
     user,
-    roles: rows.map((r) => r.role),
+    roles: [
+      ...(isAdmin(user) ? (["organizer"] as Role[]) : []),
+      ...rows.map((r) => r.role).filter((r) => r !== "organizer"),
+    ],
     captainTeamId: rows.find((r) => r.role === "captain")?.teamId ?? null,
     playerId: member?.playerId ?? null,
   };
 }
 
 /** Přihlášený uživatel s danou rolí; jinak chyba. */
-export async function requireRole(role: Role) {
+export async function requireRole(role: Exclude<Role, "organizer">) {
   const user = await requireUser();
   const [row] = await db()
     .select()

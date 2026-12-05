@@ -1,13 +1,13 @@
 import { AdminNav } from "../nav";
 import { createGroup, createLeagueSeason, importTeams } from "../actions";
 import { currentSeason, seasonGroups } from "@/lib/queries";
-import { requireRole } from "@/lib/roles";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Liga – správa" };
 
 /** Liga → sezóna → skupiny → týmy (import po řádcích). */
 export default async function AdminLeaguePage() {
-  await requireRole("organizer");
+  await requireAdmin();
   const season = await currentSeason();
   const groups = season ? await seasonGroups(season.id) : [];
 

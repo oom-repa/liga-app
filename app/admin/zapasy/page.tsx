@@ -4,14 +4,14 @@ import { assignReferee, createMatch, generateSchedule } from "../actions";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { currentSeason, seasonGroups, seasonMatches, type AppUser } from "@/lib/queries";
-import { requireRole } from "@/lib/roles";
+import { requireAdmin } from "@/lib/auth";
 import Link from "next/link";
 
 export const metadata = { title: "Rozpis – Liga" };
 
 /** Rozpis zápasů: generování každý s každým, ruční zápas, přidělení rozhodčích. */
 export default async function AdminMatchesPage() {
-  await requireRole("organizer");
+  await requireAdmin();
   const season = await currentSeason();
   if (!season) return <p>Nejdřív založte ligu a sezónu.</p>;
   const [matches, groups] = await Promise.all([seasonMatches(season.id), seasonGroups(season.id)]);

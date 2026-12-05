@@ -1,28 +1,21 @@
 import { and, asc, eq } from "drizzle-orm";
-import { becomeOrganizer, assignRole, linkPlayer, removeRole } from "./actions";
+import { assignRole, linkPlayer, removeRole } from "./actions";
 import { AdminNav } from "./nav";
 import { MatchList } from "@/components/match-list";
 import { db } from "@/lib/db";
 import { currentSeason, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
 import { myRoles, ROLE_LABELS } from "@/lib/roles";
-import { matches, players, teams, userRoles } from "@/lib/schema";
+import { matches, players, teams } from "@/lib/schema";
 
 export const metadata = { title: "Organizátor – Liga" };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ chyba?: string }> }) {
   const { roles } = await myRoles();
   if (!roles.includes("organizer")) {
-    const anyOrganizer = await db().select().from(userRoles).where(eq(userRoles.role, "organizer")).limit(1);
     return (
       <div className="grid gap-3">
         <h1 className="text-2xl font-black">Moje role</h1>
         <p>{roles.length ? roles.map((r) => ROLE_LABELS[r]).join(", ") : "Zatím žádné. Role přiděluje organizátor ligy."}</p>
-        {anyOrganizer.length === 0 && (
-          <form action={becomeOrganizer}>
-            <p className="mb-2 text-sm text-slate-600">Liga zatím nemá organizátora.</p>
-            <button className="btn-primary">Stát se organizátorem</button>
-          </form>
-        )}
       </div>
     );
   }
@@ -73,7 +66,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
         <form action={assignRole} className="grid gap-2 border-t border-slate-100 pt-3 sm:grid-cols-[1fr_auto_auto_auto]">
           <input name="email" type="email" required placeholder="E-mail uživatele" className="input" />
           <select name="role" className="input">
-            {(["referee", "captain", "organizer"] as const).map((r) => (
+            {(["referee", "captain"] as const).map((r) => (
               <option key={r} value={r}>
                 {ROLE_LABELS[r]}
               </option>

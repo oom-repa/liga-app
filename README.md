@@ -14,7 +14,7 @@ Prototyp digitalizace amatérské fotbalové ligy: rozhodčí zapisuje zápas na
 | Hráč | `/hrac` | profil, statistiky, přijdu/nepřijdu, porovnání s jiným hráčem |
 | Organizátor | `/admin` | schválení a úprava zápisu, role uživatelů, rozpis (generátor každý s každým), rozhodčí, liga/sezóna/skupiny/týmy |
 
-Role jsou v tabulce `user_roles` a přiděluje je organizátor podle e-mailu. Prvního organizátora: po registraci na `/admin` tlačítko „Stát se organizátorem“ (jen dokud žádný není). Oprávnění se kontrolují na serveru (`app/actions.ts`, `app/admin/actions.ts`, `lib/roles.ts`); RLS v DB není (Realtime s ním nefunguje).
+Organizátorem je jen účet, jehož e-mail je v env `ADMIN_EMAILS` (čárkami oddělený seznam). Ostatní role (rozhodčí, kapitán, hráč) jsou v tabulce `user_roles` a přiděluje je organizátor podle e-mailu. Oprávnění se kontrolují na serveru (`app/actions.ts`, `app/admin/actions.ts`, `lib/roles.ts`); RLS v DB není (Realtime s ním nefunguje).
 
 Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i zavření prohlížeče). Na server jde průběžně jen skóre pro live a po konci zápasu celý zápis; tabulka se počítá jen ze schválených zápasů.
 

@@ -3,24 +3,14 @@
 import { and, eq, sql } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
-import { requireUser } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { roundRobin, scoreFromEvents } from "@/lib/league";
 import { userByEmail } from "@/lib/queries";
-import { requireRole } from "@/lib/roles";
 import { groups, leagues, matchEvents, matches, seasons, teamMembers, teams, userRoles, type Role } from "@/lib/schema";
 
-// Akce organizátora ligy. Každá začíná kontrolou role.
-const organizer = () => requireRole("organizer");
-
-/** První uživatel se může stát organizátorem, dokud žádný není. */
-export async function becomeOrganizer() {
-  const user = await requireUser();
-  const existing = await db().select().from(userRoles).where(eq(userRoles.role, "organizer")).limit(1);
-  if (existing.length) throw new Error("Organizátor už existuje");
-  await db().insert(userRoles).values({ userId: user.id, role: "organizer" });
-  revalidatePath("/", "layout");
-}
+// Akce organizátora ligy (= admin podle ADMIN_EMAILS). Každá začíná kontrolou.
+const organizer = requireAdmin;
 
 /* ---------- Struktura ligy ---------- */
 
@@ -151,6 +141,7 @@ export async function assignRole(formData: FormData) {
   const user = await userByEmail(String(formData.get("email")));
   if (!user) redirect("/admin?chyba=Uživatel s tímto e-mailem není registrovaný");
   const role = String(formData.get("role")) as Role;
+  if (role !== "referee" && role !== "captain") throw new Error("Neznámá role"); // organizátora určuje ADMIN_EMAILS
   const teamId = role === "captain" ? String(formData.get("team")) : null;
   await db()
     .insert(userRoles)

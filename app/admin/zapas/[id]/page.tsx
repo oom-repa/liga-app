@@ -3,13 +3,13 @@ import { addEvent, approveMatch, deleteEvent } from "../../actions";
 import { EventList } from "@/components/event-list";
 import { EVENT_LABELS } from "@/lib/league";
 import { matchDetail } from "@/lib/queries";
-import { requireRole } from "@/lib/roles";
+import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Schválení zápasu – Liga" };
 
 /** Organizátor zkontroluje zápis, případně ho upraví, a schválí (= započte do tabulky). */
 export default async function ApprovePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireRole("organizer");
+  await requireAdmin();
   const detail = await matchDetail((await params).id);
   if (!detail) notFound();
   const { match, events, roster } = detail;
