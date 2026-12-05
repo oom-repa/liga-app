@@ -44,8 +44,15 @@ function RealtimeRows({ source, realtime, children }: { source: Source; realtime
     return (await res.json()) as SealedLiveQuery<LiveScore>;
   }, [source.query]);
   const { data, status } = useLiveQuery(sealed, { initialData: source.initial, refreshQuery });
-  // Když Realtime selže (např. adresa není v allowed origins), přejdeme na obnovování každých 5 s.
-  if (status === "error") return <PollingSource source={source}>{children}</PollingSource>;
+  // Když se Realtime do 8 s nespojí nebo selže (např. adresa není v allowed origins),
+  // přejdeme na obnovování každých 5 s.
+  const [failed, setFailed] = useState(false);
+  useEffect(() => {
+    if (status === "live") return;
+    const timer = setTimeout(() => setFailed(true), 8000);
+    return () => clearTimeout(timer);
+  }, [status]);
+  if (failed || status === "error") return <PollingSource source={source}>{children}</PollingSource>;
   return children((data as LiveScore[] | undefined) ?? source.initial, "živě");
 }
 
