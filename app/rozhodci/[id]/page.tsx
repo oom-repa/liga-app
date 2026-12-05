@@ -15,7 +15,10 @@ export default async function RecordPage({ params }: { params: Promise<{ id: str
   if (match.status === "finished" || match.status === "approved") {
     return (
       <p>
-        Zápis je odeslaný. <Link href={`/zapas/${match.id}`} className="underline">Zobrazit zápas</Link>
+        Zápis odeslán{match.status === "finished" ? ", čeká na schválení organizátorem" : " a schválen"}.{" "}
+        <Link href={`/zapas/${match.id}`} className="underline">
+          Zobrazit zápas
+        </Link>
       </p>
     );
   }
