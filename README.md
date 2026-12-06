@@ -26,6 +26,8 @@ Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i
 - `lib/queries.ts`, `lib/schema.ts`, `lib/db.ts` – databáze; `lib/auth.ts`, `lib/roles.ts` – přihlášení a role; `lib/realtime.ts` – Realtime
 - `migrations/*.sql` + `scripts/migrate.mjs` – migrace; `seed.sql` – fiktivní liga (2 skupiny, 8 týmů, 3 kola, 2 odehrané zápasy); `demo-roles.sql` – role demo účtů
 
+Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `organizator@liga-app-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`.
+
 ## Spuštění
 
 ```bash
