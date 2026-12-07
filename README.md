@@ -1,8 +1,54 @@
 # Liga app (Hanspaulka a další amatérské ligy)
 
-Prototyp digitalizace amatérské fotbalové ligy: rozhodčí zapisuje zápas naklikáním v mobilu, kapitán nakliká sestavu, organizátor schvaluje výsledky a veřejnost vidí tabulky, střelce a live skóre. MVP = jedna liga. Zadání: [Trello](https://trello.com/c/Tg02ARsM).
+Prototyp digitalizace amatérské fotbalové ligy: rozhodčí zapisuje zápas naklikáním v mobilu, kapitán nakliká sestavu, organizátor schvaluje výsledky a veřejnost vidí tabulky, střelce a live skóre. MVP = jedna liga.
 
 **Stack:** Next.js 16 (App Router) + TypeScript + Tailwind, Neon Postgres + Drizzle, Neon Auth (e-mail + heslo), Neon Realtime (živý dotaz na skóre; záložně obnovování každých 5 s přes `LIVE_MODE=poll`). Hosting Vercel (`fra1`), záložně `Dockerfile`.
+
+## Kontext
+
+Co appka řeší a proč. Tahle sekce je zadání pro vývojáře a coding agenty; zbytek README popisuje, co je hotové a jak to spustit.
+
+### Problém
+Amatérské fotbalové ligy běží na papíře: rozhodčí píše góly a čas ručně a karty většinou neeviduje, kapitán píše sestavu na papír, organizátor všechno přepisuje. Weby lig s výsledky jsou pomalé a neaktuální. Obdobný systém pro registrovaný fotbal existuje, ale je sotva použitelný.
+
+### Pro koho
+Organizátoři lig, rozhodčí, kapitáni a hráči; veřejnost bez přihlášení.
+
+### Co má appka dělat
+- Rozhodčí je jádro a začíná se u něj: seznam dnešních zápasů, zápis klikáním. Start a běžící čas s poločasy, gól jedním klikem s výběrem čísla hráče ze sestavy a automatickým časem, stejně žlutá a červená, „virtuální karta“ (celý displej zežloutne nebo zčervená), ruční barvy dresů, vlastní gól, penalta, vrácení poslední události, konec zápasu a odeslání.
+- Kapitán: soupiska (jméno, číslo), sestava na zápas zaškrtáním s předvyplněnými čísly, přehled potvrzené účasti.
+- Hráč: profil, potvrzení účasti (přijdu, nepřijdu), vlastní statistiky, tabulka střelců.
+- Organizátor: liga, sezóna, skupiny, týmy, rozpis, přidělení rozhodčích, schvalování zápisů a oprava výsledku. Do tabulky se počítají jen schválené zápasy.
+- Veřejnost: tabulky, výsledky kol, rozpis, živé skóre, střelci.
+- Rozepsaný zápis žije v telefonu a přežije výpadek signálu i obnovení stránky.
+- Režim rozhodčího: obří tlačítka, vysoký kontrast, použitelné venku na slunci jednou rukou.
+
+### Co záměrně není v rozsahu
+- Platby a placené verze, reklama, chat, oznámení a e-maily, sociální sítě, jiné sporty, nativní appka. Rozsah je jedna liga a fotbal.
+
+### Hotovo, když
+1. Rozhodčí odpíská celý zápas jen klikáním a odešle.
+2. Organizátor zápis schválí a tabulka i střelci se hned přepočítají.
+3. Kapitán nakliká sestavu z telefonu.
+4. Nepřihlášený návštěvník vidí živé skóre a tabulku.
+
+### Kde je potenciál a co má prototyp ověřit
+- Odlišení: zápis rozhodčím a virtuální karta. Velké nástroje pro týmy a ligy umějí registrace, platby a komunikaci, tohle ne.
+- Ligy samy platit nebudou; organizátoři jsou často dobrovolníci bez rozpočtu a papír s tabulkou funguje zdarma.
+- Nejreálnější výdělek je předplatné pro týmy (platí se ze společné kasy), ne od jednotlivých hráčů. Další možnosti: licence pro svaz, reklama.
+- Postup: vyzkoušet naostro ve vlastním týmu, pak pilot s jednou malou ligou nebo skupinou zdarma na sezónu, teprve potom jednat se svazem o náhradě jeho systému.
+- Ověřit: stíhá rozhodčí zapisovat za hry? Stojí o to týmy?
+
+### Rizika a hranice
+- Malý trh, zákazník bez peněz, podpora o víkendech při zápasech.
+- Svaz si může nechat udělat vlastní řešení.
+- Spíš projekt z nadšení než byznys, dokud na pilot nekývne velká liga.
+
+### Zásady pro prototyp
+- Řeší se hlavní průchod, ne okrajové stavy. Appka má vypadat jako hotový produkt, uvnitř zůstat jednoduchá.
+- Nemusí být v produkční kvalitě, ale musí jít snadno hlásit a rychle opravovat chyby.
+- Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
+- Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
 ## Role
 
