@@ -1,25 +1,38 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { DEMO_ACCOUNTS, DEMO_EMAIL, demoLoginName, resolveDemoLogin } from "../lib/demo-account.ts";
+import { DEMO_ACCOUNT_LIST, DEMO_EMAIL, findDemoAccount, isDemoAccountEmail, resolveDemoLogin } from "../lib/demo-account.ts";
 
-test("demo / demo se přeloží na demo účet", () => {
-  assert.deepEqual(resolveDemoLogin("demo", "demo", "smyslene-heslo"), { email: DEMO_EMAIL, password: "smyslene-heslo" });
-  assert.deepEqual(resolveDemoLogin(" Demo ", "demo", "smyslene-heslo"), { email: DEMO_EMAIL, password: "smyslene-heslo" });
+test("demo1–demo4 = rozhodčí, kapitán, hráč, organizátor (poslední)", () => {
+  assert.deepEqual(
+    DEMO_ACCOUNT_LIST.map((a) => [a.login, a.label]),
+    [["demo1", "rozhodčí"], ["demo2", "kapitán"], ["demo3", "hráč"], ["demo4", "organizátor"]],
+  );
+  assert.equal(DEMO_EMAIL, "organizator@liga-app-demo.cz");
 });
 
-test("ostatní přihlášení i chybějící heslo demo účtu projdou beze změny", () => {
+test("demoN / demo se přeloží na demo účet dané role", () => {
+  for (const account of DEMO_ACCOUNT_LIST) {
+    assert.deepEqual(resolveDemoLogin(account.login, "demo", "tajne-heslo"), { email: account.email, password: "tajne-heslo" });
+  }
+  assert.deepEqual(resolveDemoLogin(" Demo1 ", "demo", "x"), { email: "rozhodci@liga-app-demo.cz", password: "x" });
+});
+
+test("alias demo / demo = organizátor (zpětná kompatibilita)", () => {
+  assert.deepEqual(resolveDemoLogin("demo", "demo", "x"), { email: DEMO_EMAIL, password: "x" });
+  assert.equal(findDemoAccount("demo")?.login, "demo4");
+});
+
+test("ostatní přihlášení, špatné heslo i chybějící DEMO_PASSWORD projdou beze změny", () => {
   assert.deepEqual(resolveDemoLogin("jan@firma.cz", "heslo123", "x"), { email: "jan@firma.cz", password: "heslo123" });
-  assert.deepEqual(resolveDemoLogin("demo", "spatne", "x"), { email: "demo", password: "spatne" });
-  assert.deepEqual(resolveDemoLogin("demo", "demo", undefined), { email: "demo", password: "demo" });
+  assert.deepEqual(resolveDemoLogin("demo1", "spatne", "x"), { email: "demo1", password: "spatne" });
+  assert.deepEqual(resolveDemoLogin("demo5", "demo", "x"), { email: "demo5", password: "demo" });
+  assert.deepEqual(resolveDemoLogin("demo-rozhodci", "demo", "x"), { email: "demo-rozhodci", password: "demo" });
+  assert.deepEqual(resolveDemoLogin("demo1", "demo", undefined), { email: "demo1", password: "demo" });
   assert.deepEqual(resolveDemoLogin("demo", "demo", ""), { email: "demo", password: "demo" });
 });
 
-test("tlačítka „Vyzkoušet jako …“ se přeloží na demo účet dané role", () => {
-  assert.deepEqual(resolveDemoLogin(demoLoginName("rozhodci"), "demo", "x"), { email: DEMO_ACCOUNTS.rozhodci.email, password: "x" });
-  assert.deepEqual(resolveDemoLogin("demo-kapitan", "demo", "x"), { email: "kapitan@liga-app-demo.cz", password: "x" });
-  assert.deepEqual(resolveDemoLogin("demo-hrac", "demo", "x"), { email: "hrac@liga-app-demo.cz", password: "x" });
-  assert.deepEqual(resolveDemoLogin("demo-organizator", "demo", "x"), { email: DEMO_EMAIL, password: "x" });
-  assert.deepEqual(resolveDemoLogin("demo-neznamy", "demo", "x"), { email: "demo-neznamy", password: "demo" });
-  assert.deepEqual(resolveDemoLogin("demo-toString", "demo", "x"), { email: "demo-toString", password: "demo" });
-  assert.deepEqual(resolveDemoLogin("demo-rozhodci", "spatne", "x"), { email: "demo-rozhodci", password: "spatne" });
+test("isDemoAccountEmail pozná jen e-maily demo účtů", () => {
+  assert.equal(isDemoAccountEmail("KAPITAN@liga-app-demo.cz"), true);
+  assert.equal(isDemoAccountEmail("jiny@liga-app-demo.cz"), false);
+  assert.equal(isDemoAccountEmail(null), false);
 });

@@ -1,7 +1,7 @@
--- Role pro demo účty (fiktivní). Spustit PO registraci účtů
--- organizator@ / rozhodci@ / kapitan@ / hrac@liga-app-demo.cz a PO seed.sql.
--- Idempotentní; přiřadí rozhodčího k zápasům 2. a 3. kola ukázkové sezóny (jiná data nemění). Spouští ho i denní obnova demo dat (lib/demo-reset.ts).
--- Organizátora neurčuje DB, ale env ADMIN_EMAILS (na Vercelu organizator@liga-app-demo.cz).
+-- Role pro demo účty demo1–demo4 (lib/demo-setup.mjs). Spouští se automaticky: při buildu po seed.sql
+-- a založení účtů (scripts/demo-setup.mjs), po automatickém založení účtu při přihlášení a při denní obnově
+-- demo dat (lib/demo-reset.ts). Idempotentní; přiřadí rozhodčího k zápasům 2. a 3. kola ukázkové sezóny.
+-- Organizátora neurčuje DB: demo organizátor je natvrdo v isAdmin (lib/auth.ts), ostatní v env ADMIN_EMAILS.
 INSERT INTO user_roles (user_id, role)
 SELECT id::text, 'referee' FROM neon_auth."user" WHERE email IN ('rozhodci@liga-app-demo.cz', 'organizator@liga-app-demo.cz')
 ON CONFLICT DO NOTHING;

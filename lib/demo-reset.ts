@@ -15,6 +15,11 @@ const MARKER_MATCH_ID = "2c33bf63-1db6-45e0-a970-2847cfb82549";
 
 const sqlFile = (name: string) => readFile(path.join(process.cwd(), name), "utf8");
 
+/** Role demo účtů (demo-roles.sql, idempotentní). Volá se po automatickém založení demo účtu. */
+export async function applyDemoRoles() {
+  await pool().query(await sqlFile("demo-roles.sql"));
+}
+
 export async function refreshDemoDataIfStale() {
   const client = await pool().connect();
   try {

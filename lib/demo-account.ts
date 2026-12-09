@@ -1,39 +1,40 @@
+import { DEMO_ACCOUNT_LIST } from "./demo-setup.mjs";
+
 /**
- * Demo přístup pro zájemce. Neon Auth chce e-mail a heslo aspoň 8 znaků, proto server
- * (app/api/auth/[...path]/route.ts) přihlašovací jméno „demo“ / „demo-<role>“ s heslem „demo“
- * přeloží na skutečný demo účet s fiktivními daty. Všechny demo účty mají stejné heslo,
- * které je jen v env `DEMO_PASSWORD`, v kódu není.
+ * Demo přístup pro zájemce: přihlašovací jména `demo1` až `demo4`, heslo „demo“. Neon Auth chce
+ * e-mail a heslo aspoň 8 znaků, proto server (app/api/auth/[...path]/route.ts) jméno přeloží
+ * na technický e-mail demo účtu a heslo na env `DEMO_PASSWORD` (v kódu není). Účty zakládá
+ * automaticky build a pojistka při prvním přihlášení (lib/demo-setup.mjs).
  */
 export const DEMO_LOGIN = "demo";
+export const DEMO_PASSWORD_INPUT = "demo";
 
-export const DEMO_ACCOUNTS = {
-  rozhodci: { label: "rozhodčí", email: "rozhodci@liga-app-demo.cz", home: "/rozhodci" },
-  kapitan: { label: "kapitán", email: "kapitan@liga-app-demo.cz", home: "/tym" },
-  hrac: { label: "hráč", email: "hrac@liga-app-demo.cz", home: "/hrac" },
-  organizator: { label: "organizátor", email: "organizator@liga-app-demo.cz", home: "/admin" },
-} as const;
+export { DEMO_ACCOUNT_LIST };
+export type DemoAccount = (typeof DEMO_ACCOUNT_LIST)[number];
 
-export type DemoRole = keyof typeof DEMO_ACCOUNTS;
+/** Organizátor (provozovatel) = poslední demo účet. */
+export const DEMO_ORGANIZER = DEMO_ACCOUNT_LIST[DEMO_ACCOUNT_LIST.length - 1];
+/** Samotné „demo“ = organizátor (zpětná kompatibilita, na stránce se neukazuje). */
+export const DEMO_EMAIL = DEMO_ORGANIZER.email;
 
-/** Samotné „demo“ = organizátor (původní chování). */
-export const DEMO_EMAIL = DEMO_ACCOUNTS.organizator.email;
-
-/** Přihlašovací jméno tlačítka „Vyzkoušet jako …“. */
-export function demoLoginName(role: DemoRole) {
-  return `${DEMO_LOGIN}-${role}`;
+/** Je e-mail některý z demo účtů? */
+export function isDemoAccountEmail(email: string | null | undefined) {
+  const address = (email ?? "").trim().toLowerCase();
+  return DEMO_ACCOUNT_LIST.some((account) => account.email === address);
 }
 
-function demoEmail(login: string) {
-  if (login === DEMO_LOGIN) return DEMO_EMAIL;
-  const role = login.startsWith(`${DEMO_LOGIN}-`) ? login.slice(DEMO_LOGIN.length + 1) : "";
-  return Object.hasOwn(DEMO_ACCOUNTS, role) ? DEMO_ACCOUNTS[role as DemoRole].email : null;
+/** Demo účet podle přihlašovacího jména (`demo1`… nebo alias `demo`), jinak null. */
+export function findDemoAccount(login: string) {
+  const name = login.trim().toLowerCase();
+  if (name === DEMO_LOGIN) return DEMO_ORGANIZER;
+  return DEMO_ACCOUNT_LIST.find((account) => account.login === name) ?? null;
 }
 
-/** `demo` / `demo` (nebo `demo-rozhodci` / `demo` apod.) → e-mail demo účtu a `demoPassword`; jinak beze změny. */
+/** `demo1` / `demo` (nebo alias `demo` / `demo`) → e-mail demo účtu a `demoPassword`; jinak beze změny. */
 export function resolveDemoLogin(email: string, password: string, demoPassword: string | undefined) {
-  const target = demoEmail(email.trim().toLowerCase());
-  if (demoPassword && target && password === DEMO_LOGIN) {
-    return { email: target, password: demoPassword };
+  const account = findDemoAccount(email);
+  if (demoPassword && account && password === DEMO_PASSWORD_INPUT) {
+    return { email: account.email, password: demoPassword };
   }
   return { email, password };
 }

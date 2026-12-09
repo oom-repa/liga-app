@@ -72,22 +72,37 @@ Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i
 - `lib/queries.ts`, `lib/schema.ts`, `lib/db.ts` – databáze; `lib/auth.ts`, `lib/roles.ts` – přihlášení a role; `lib/realtime.ts` – Realtime
 - `migrations/*.sql` + `scripts/migrate.mjs` – migrace; `seed.sql` – fiktivní liga (2 skupiny, 8 týmů, 3 kola, 2 odehrané zápasy); `demo-roles.sql` – role demo účtů
 
-Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako rozhodčí / kapitán / hráč / organizátor“ přihlásí příslušný demo účet (`rozhodci@`, `kapitan@`, `hrac@`, `organizator@liga-app-demo.cz`) a otevřou jeho stránku; ručně jde i jméno `demo` a heslo `demo` (= organizátor). Server přihlašovací jména `demo` / `demo-<role>` přeloží na demo účty s fiktivními daty (`lib/demo-account.ts`); všechny demo účty mají stejné heslo z env `DEMO_PASSWORD`. Při prvním demo přihlášení dne se zápasy ukázkové sezóny obnoví ze `seed.sql` a `demo-roles.sql` (`lib/demo-reset.ts`), takže demo rozhodčí má vždy zápasy „dnes“ (2. kolo) a zápis jde hned vyzkoušet a pak jako organizátor schválit. Demo účty jsou veřejné, proto demo organizátor smí na serveru měnit jen ukázkovou ligu ze seedu a demo účty (`lib/demo-scope.ts`, `lib/demo-guard.ts`); ostatní data jen čte. Kdo nemá žádnou roli, dostane po přihlášení ukázkové role kapitána FC Dřevěné Nohy a hráče č. 10 téhož týmu (`lib/demo-data.ts`).
+Vyzkoušení (demo): na přihlašovací stránce tlačítka „Vyzkoušet jako …“, ručně jméno z tabulky a heslo `demo`:
+
+| Jméno | Role | Stránka |
+| --- | --- | --- |
+| `demo1` | rozhodčí | `/rozhodci` |
+| `demo2` | kapitán (FC Dřevěné Nohy) | `/tym` |
+| `demo3` | hráč (č. 10 FC Dřevěné Nohy) | `/hrac` |
+| `demo4` | organizátor | `/admin` |
+
+Samotné `demo` / `demo` funguje dál jako alias pro organizátora. Server jméno přeloží na technický e-mail demo účtu (`rozhodci@`, `kapitan@`, `hrac@`, `organizator@liga-app-demo.cz`, uživatel ho nevidí) a heslo na env `DEMO_PASSWORD` (`lib/demo-account.ts`). Demo organizátor je organizátorem natvrdo v kódu (`isAdmin` v `lib/auth.ts`), ne přes `ADMIN_EMAILS`.
+
+Demo účty i data vznikají samy, nic se nespouští ručně:
+- **Build** (`vercel-build`, po migracích, jen produkce): `scripts/demo-setup.mjs` nahraje `seed.sql`, založí chybějící demo účty a přidělí jim role (`demo-roles.sql`). Vše idempotentní. Účty zakládá `lib/demo-setup.mjs` oficiálním endpointem Neon Auth `<NEON_AUTH_BASE_URL>/sign-up/email` volaným ze serveru (heslo hashuje Neon Auth sám; Origin = produkční adresa z `VERCEL_PROJECT_PRODUCTION_URL`) a pak je v `neon_auth."user"` označí jako ověřené, kdyby Neon Auth vyžadoval ověření e-mailu. Chyba v tomto kroku nasazení nezastaví.
+- **Pojistka při přihlášení:** když demo přihlášení selže, protože účet chybí, `app/api/auth/[...path]` účet založí stejnou cestou, přidělí role a přihlásí znovu.
+
+Při prvním demo přihlášení dne se zápasy ukázkové sezóny obnoví ze `seed.sql` a `demo-roles.sql` (`lib/demo-reset.ts`), takže demo rozhodčí má vždy zápasy „dnes“ (2. kolo) a zápis jde hned vyzkoušet a pak jako organizátor schválit. Demo organizátor smí na serveru měnit jen ukázkovou ligu ze seedu a demo účty (`lib/demo-scope.ts`, `lib/demo-guard.ts`); ostatní data jen čte. Kdo nemá žádnou roli, dostane po přihlášení ukázkové role kapitána FC Dřevěné Nohy a hráče č. 10 téhož týmu (`lib/demo-data.ts`).
 
 ## Spuštění
 
 ```bash
 cp .env.example .env.local   # hodnoty z Neon konzole
 npm install
-npm run db:migrate && npm run db:seed
+npm run db:migrate && npm run db:demo   # seed + demo účty + role (na Vercelu běží samo při buildu)
 npm run dev
 npm test && npm run lint && npm run build
 ```
 
-Demo účty (`organizator@`, `rozhodci@`, `kapitan@`, `hrac@liga-app-demo.cz`): zaregistrovat v appce, všechny se stejným heslem jako v env `DEMO_PASSWORD`, pak `npm run db:seed -- demo-roles.sql`.
+Demo účty `demo1`–`demo4` se zakládají samy (viz výše); potřebují jen env `NEON_AUTH_BASE_URL` a `DEMO_PASSWORD` (aspoň 8 znaků).
 
 Registrace jen pro e-maily nebo domény z env `ALLOWED_EMAILS` (čárkami, např. `jan@firma.cz,@mildblue.cz`; prázdné = nikdo, přihlášení existujících účtů funguje dál): `app/api/auth/[...path]` dá hezkou hlášku, skutečnou kontrolu dělá blokující webhook Neon Auth `user.before_create` (`app/api/neon-auth-webhook`, `lib/neon-auth-webhook.ts`), nastavený v Neon Auth na `https://<adresa appky>/api/neon-auth-webhook`.
 
 ## Nasazení (Vercel)
 
-Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build` (migrace + build, migrace jen pro produkci), proměnné z `.env.example` jako *sensitive*. V Neonu musí být produkční adresa v *Auth → trusted domains* a v *Realtime → allowed origins*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.
+Projekt napojený na repo, framework **Next.js** (výslovně), region `fra1`, build command `npm run vercel-build` (migrace + demo seed a účty + build; databázi mění jen produkční build), proměnné z `.env.example` jako *sensitive*. V Neonu musí být produkční adresa v *Auth → trusted domains* a v *Realtime → allowed origins*. Postup: `PLAYBOOK.md` v `oom-repa/factory`.

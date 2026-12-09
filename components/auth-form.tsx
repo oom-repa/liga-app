@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
-import { DEMO_ACCOUNTS, DEMO_LOGIN, demoLoginName, type DemoRole } from "@/lib/demo-account";
+import { DEMO_ACCOUNT_LIST, DEMO_PASSWORD_INPUT, type DemoAccount } from "@/lib/demo-account";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
@@ -16,13 +16,13 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   }
 
   // „Vyzkoušet jako …“: přihlášení demo účtem dané role (server přeloží na skutečný účet) a rovnou na jeho stránku.
-  async function tryAs(role: DemoRole) {
+  async function tryAs(account: DemoAccount) {
     setPending(true);
     setError("");
     try {
-      const { error } = await authClient.signIn.email({ email: demoLoginName(role), password: DEMO_LOGIN });
+      const { error } = await authClient.signIn.email({ email: account.login, password: DEMO_PASSWORD_INPUT });
       if (error) throw error;
-      window.location.replace(DEMO_ACCOUNTS[role].home);
+      window.location.replace(account.home);
     } catch (e) {
       showError(e);
     }
@@ -78,12 +78,21 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       {mode === "sign-in" && (
         <div className="mt-4 grid gap-2 border-t border-slate-200 pt-4">
           <p className="text-sm text-slate-500">Bez registrace, s ukázkovými daty (obnovují se každý den):</p>
-          {(Object.keys(DEMO_ACCOUNTS) as DemoRole[]).map((role) => (
-            <button key={role} type="button" disabled={pending} onClick={() => tryAs(role)} className="btn py-2.5 text-base">
-              Vyzkoušet jako {DEMO_ACCOUNTS[role].label}
+          {DEMO_ACCOUNT_LIST.map((account) => (
+            <button
+              key={account.login}
+              type="button"
+              disabled={pending}
+              onClick={() => tryAs(account)}
+              className="btn flex items-center justify-between py-2.5 text-base"
+            >
+              <span>Vyzkoušet jako {account.label}</span>
+              <span className="text-sm text-slate-400">{account.login}</span>
             </button>
           ))}
-          <p className="text-xs text-slate-400">Nebo ručně: jméno demo, heslo demo</p>
+          <p className="text-xs text-slate-400">
+            Nebo ručně: jméno {DEMO_ACCOUNT_LIST.map((a) => a.login).join(", ")}, heslo {DEMO_PASSWORD_INPUT}
+          </p>
         </div>
       )}
       {mode === "sign-up" ? (
