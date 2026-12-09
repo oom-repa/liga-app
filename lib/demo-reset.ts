@@ -1,14 +1,15 @@
 import { readFile } from "node:fs/promises";
 import path from "node:path";
 import { pool } from "./db";
+import { DEMO_SEASON_ID } from "./demo-scope";
 
 // Denní obnova demo dat: zápasy ukázkové sezóny ze seed.sql se smažou a znovu nahrají s daty
 // relativními k dnešku (1. kolo před týdnem, 2. kolo dnes, 3. kolo za týden) a demo rozhodčí
 // dostane znovu přidělená 2. a 3. kolo (demo-roles.sql). Demo rozhodčí tak má každý den zápasy
 // „dnes“ připravené k zápisu. Spouští se líně při přihlášení demo účtem, nejvýš jednou denně.
-// Týmy, soupisky a role zůstávají; týká se jen sezóny ze seedu.
-
-const DEMO_SEASON_ID = "74c8523d-1703-42a2-a0c1-ed3cf2228dab";
+// Týmy, soupisky a role zůstávají. Mazání je omezené na ukázkovou sezónu ze seedu (pevné id);
+// seed.sql jen vkládá s ON CONFLICT DO NOTHING a upravuje skóre dvou ukázkových zápasů podle id,
+// demo-roles.sql mění jen role demo účtů a zápasy ukázkové sezóny. Skutečná data tím zůstávají netknutá.
 // Odehraný zápas 1. kola ze seedu; když nemá datum „před týdnem“, data jsou ze staršího dne.
 const MARKER_MATCH_ID = "2c33bf63-1db6-45e0-a970-2847cfb82549";
 
