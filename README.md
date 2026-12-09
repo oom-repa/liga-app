@@ -72,7 +72,7 @@ Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i
 - `lib/queries.ts`, `lib/schema.ts`, `lib/db.ts` – databáze; `lib/auth.ts`, `lib/roles.ts` – přihlášení a role; `lib/realtime.ts` – Realtime
 - `migrations/*.sql` + `scripts/migrate.mjs` – migrace; `seed.sql` – fiktivní liga (2 skupiny, 8 týmů, 3 kola, 2 odehrané zápasy); `demo-roles.sql` – role demo účtů
 
-Vyzkoušení: na přihlašovací stránce jméno `demo` a heslo `demo` – server je přeloží na demo účet `organizator@liga-app-demo.cz` s fiktivními daty (`lib/demo-account.ts`), jeho heslo je v env `DEMO_PASSWORD`. Kdo nemá žádnou roli, dostane po přihlášení ukázkové role kapitána FC Dřevěné Nohy a hráče č. 10 téhož týmu (`lib/demo-data.ts`).
+Vyzkoušení: na přihlašovací stránce tlačítka „Vyzkoušet jako rozhodčí / kapitán / hráč / organizátor“ přihlásí příslušný demo účet (`rozhodci@`, `kapitan@`, `hrac@`, `organizator@liga-app-demo.cz`) a otevřou jeho stránku; ručně jde i jméno `demo` a heslo `demo` (= organizátor). Server přihlašovací jména `demo` / `demo-<role>` přeloží na demo účty s fiktivními daty (`lib/demo-account.ts`); všechny demo účty mají stejné heslo z env `DEMO_PASSWORD`. Při prvním demo přihlášení dne se zápasy ukázkové sezóny obnoví ze `seed.sql` a `demo-roles.sql` (`lib/demo-reset.ts`), takže demo rozhodčí má vždy zápasy „dnes“ (2. kolo) a zápis jde hned vyzkoušet a pak jako organizátor schválit. Kdo nemá žádnou roli, dostane po přihlášení ukázkové role kapitána FC Dřevěné Nohy a hráče č. 10 téhož týmu (`lib/demo-data.ts`).
 
 ## Spuštění
 
@@ -84,7 +84,7 @@ npm run dev
 npm test && npm run lint && npm run build
 ```
 
-Demo účty (`organizator@`, `rozhodci@`, `kapitan@`, `hrac@liga-app-demo.cz`): zaregistrovat v appce, pak `npm run db:seed -- demo-roles.sql`.
+Demo účty (`organizator@`, `rozhodci@`, `kapitan@`, `hrac@liga-app-demo.cz`): zaregistrovat v appce, všechny se stejným heslem jako v env `DEMO_PASSWORD`, pak `npm run db:seed -- demo-roles.sql`.
 
 Registrace jen pro e-maily nebo domény z env `ALLOWED_EMAILS` (čárkami, např. `jan@firma.cz,@mildblue.cz`; prázdné = nikdo, přihlášení existujících účtů funguje dál): `app/api/auth/[...path]` dá hezkou hlášku, skutečnou kontrolu dělá blokující webhook Neon Auth `user.before_create` (`app/api/neon-auth-webhook`, `lib/neon-auth-webhook.ts`), nastavený v Neon Auth na `https://<adresa appky>/api/neon-auth-webhook`.
 

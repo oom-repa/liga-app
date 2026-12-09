@@ -3,10 +3,30 @@
 import Link from "next/link";
 import { useState } from "react";
 import { authClient } from "@/lib/auth-client";
+import { DEMO_ACCOUNTS, DEMO_LOGIN, demoLoginName, type DemoRole } from "@/lib/demo-account";
 
 export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+
+  function showError(e: unknown) {
+    const message = (e as { message?: string } | null)?.message ?? "";
+    setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
+    setPending(false);
+  }
+
+  // „Vyzkoušet jako …“: přihlášení demo účtem dané role (server přeloží na skutečný účet) a rovnou na jeho stránku.
+  async function tryAs(role: DemoRole) {
+    setPending(true);
+    setError("");
+    try {
+      const { error } = await authClient.signIn.email({ email: demoLoginName(role), password: DEMO_LOGIN });
+      if (error) throw error;
+      window.location.replace(DEMO_ACCOUNTS[role].home);
+    } catch (e) {
+      showError(e);
+    }
+  }
 
   // onSubmit místo `action`: React po akci formulář vyprázdní a po špatném hesle by zmizel i e-mail.
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -25,9 +45,7 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
       if (error) throw error;
       window.location.replace("/");
     } catch (e) {
-      const message = (e as { message?: string } | null)?.message ?? "";
-      setError(message === "Invalid email or password" ? "Špatný e-mail nebo heslo" : message || "Nepovedlo se");
-      setPending(false);
+      showError(e);
     }
   }
 
@@ -53,11 +71,21 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
         required
         className="input"
       />
-      {mode === "sign-in" && <p className="text-sm text-slate-500">Vyzkoušení: jméno demo, heslo demo</p>}
       {error && <p className="text-red-600">{error}</p>}
       <button disabled={pending} className="btn-primary">
         {mode === "sign-up" ? "Zaregistrovat" : "Přihlásit"}
       </button>
+      {mode === "sign-in" && (
+        <div className="mt-4 grid gap-2 border-t border-slate-200 pt-4">
+          <p className="text-sm text-slate-500">Bez registrace, s ukázkovými daty (obnovují se každý den):</p>
+          {(Object.keys(DEMO_ACCOUNTS) as DemoRole[]).map((role) => (
+            <button key={role} type="button" disabled={pending} onClick={() => tryAs(role)} className="btn py-2.5 text-base">
+              Vyzkoušet jako {DEMO_ACCOUNTS[role].label}
+            </button>
+          ))}
+          <p className="text-xs text-slate-400">Nebo ručně: jméno demo, heslo demo</p>
+        </div>
+      )}
       {mode === "sign-up" ? (
         <Link href="/auth/sign-in" className="text-sm text-slate-500">
           Už mám účet
