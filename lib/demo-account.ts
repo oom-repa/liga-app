@@ -1,7 +1,8 @@
 import { DEMO_ACCOUNT_LIST } from "./demo-setup.mjs";
 
 /**
- * Demo přístup pro zájemce: přihlašovací jména `demo1` až `demo4`, heslo „demo“. Neon Auth chce
+ * Demo přístup pro zájemce: personalizovaná přihlašovací jména `rozhodci.milan`, `kapitan.karel`,
+ * `hrac.petr`, `organizator` (skryté aliasy `demo1`–`demo4` a `demo`), heslo „demo“. Neon Auth chce
  * e-mail a heslo aspoň 8 znaků, proto server (app/api/auth/[...path]/route.ts) jméno přeloží
  * na technický e-mail demo účtu a heslo na env `DEMO_PASSWORD` (v kódu není). Účty zakládá
  * automaticky build a pojistka při prvním přihlášení (lib/demo-setup.mjs).
@@ -23,14 +24,16 @@ export function isDemoAccountEmail(email: string | null | undefined) {
   return DEMO_ACCOUNT_LIST.some((account) => account.email === address);
 }
 
-/** Demo účet podle přihlašovacího jména (`demo1`… nebo alias `demo`), jinak null. */
+/** Demo účet podle přihlašovacího jména (`hrac.petr`…, skrytý alias `demo1`… nebo `demo`), jinak null. */
 export function findDemoAccount(login: string) {
   const name = login.trim().toLowerCase();
   if (name === DEMO_LOGIN) return DEMO_ORGANIZER;
-  return DEMO_ACCOUNT_LIST.find((account) => account.login === name) ?? null;
+  return (
+    DEMO_ACCOUNT_LIST.find((account) => account.login === name || (account.aliases as readonly string[]).includes(name)) ?? null
+  );
 }
 
-/** `demo1` / `demo` (nebo alias `demo` / `demo`) → e-mail demo účtu a `demoPassword`; jinak beze změny. */
+/** `hrac.petr` / `demo` (i aliasy `demo1`…, `demo`) → e-mail demo účtu a `demoPassword`; jinak beze změny. */
 export function resolveDemoLogin(email: string, password: string, demoPassword: string | undefined) {
   const account = findDemoAccount(email);
   if (demoPassword && account && password === DEMO_PASSWORD_INPUT) {

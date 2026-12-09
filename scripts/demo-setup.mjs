@@ -1,4 +1,5 @@
-// Demo při buildu (po migracích): nahraje seed.sql, založí demo účty demo1–demo4 v Neon Auth
+// Demo při buildu (po migracích): nahraje seed.sql, založí demo účty (rozhodci.milan, kapitan.karel,
+// hrac.petr, organizator) v Neon Auth, nastaví jim jména
 // a přidělí jim role (demo-roles.sql). Vše idempotentní, nic se nespouští ručně.
 // Jako migrace běží na Vercelu jen při produkčním buildu. Chyba nezastaví nasazení:
 // chybějící účet založí pojistka při prvním demo přihlášení (app/api/auth/[...path]/route.ts).

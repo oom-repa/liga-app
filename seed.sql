@@ -1,17 +1,18 @@
 -- Fiktivní demo data: 1 liga, 2 skupiny, 8 týmů se soupiskami, rozpis 3 kol, 2 odehrané zápasy.
 -- Data zápasů jsou relativní k datu seedu: 1. kolo před týdnem, 2. kolo dnes, 3. kolo za týden.
 -- Idempotentní (pevná id, ON CONFLICT DO NOTHING). Spouštět ručně: npm run db:seed
+-- FC Dřevěné Nohy: č. 4 Karel Dřevák = demo kapitán (kapitan.karel), č. 10 Petr Faulík = demo hráč (hrac.petr).
 INSERT INTO leagues (id, name) VALUES ('570bf32e-f1ee-4f08-a3c1-ed062e6b3356', 'Pražská liga malé kopané (demo)') ON CONFLICT DO NOTHING;
 INSERT INTO seasons (id, league_id, name, half_minutes) VALUES ('74c8523d-1703-42a2-a0c1-ed3cf2228dab', '570bf32e-f1ee-4f08-a3c1-ed062e6b3356', 'Podzim 2026', 25) ON CONFLICT DO NOTHING;
 INSERT INTO groups (id, season_id, name) VALUES ('8a613c2b-828c-412f-a1b2-8d5d59ba0e0e', '74c8523d-1703-42a2-a0c1-ed3cf2228dab', 'Skupina A') ON CONFLICT DO NOTHING;
 INSERT INTO teams (id, group_id, name) VALUES ('444841be-5dbc-4bdd-a643-e94d6fc37cd4', '8a613c2b-828c-412f-a1b2-8d5d59ba0e0e', 'FC Dřevěné Nohy') ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('204fa03f-8a18-4337-a7f1-106123ab01c4', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Adam Kopáček', 1) ON CONFLICT DO NOTHING;
-INSERT INTO players (id, team_id, name, number) VALUES ('bf2f1336-e183-4d53-a205-631d0668bb8c', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Hynek Hlavička', 4) ON CONFLICT DO NOTHING;
+INSERT INTO players (id, team_id, name, number) VALUES ('bf2f1336-e183-4d53-a205-631d0668bb8c', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Karel Dřevák', 4) ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('47994ce8-b527-433f-a8fd-de48e2232a83', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Ondra Faulík', 5) ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('f0ee9d1c-ea2f-4117-a1c7-d4d6b24aa50b', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Bořek Dlouhý', 7) ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('dbc8aa46-922f-468a-a1e2-0d3973998281', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Ivo Kopáček', 8) ON CONFLICT DO NOTHING;
-INSERT INTO players (id, team_id, name, number) VALUES ('7c5fe459-a4ef-409b-a542-7795e872fe73', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Petr Hlavička', 9) ON CONFLICT DO NOTHING;
-INSERT INTO players (id, team_id, name, number) VALUES ('fff726bd-fa41-41bd-a35a-5055b0f8dafe', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Cyril Faulík', 10) ON CONFLICT DO NOTHING;
+INSERT INTO players (id, team_id, name, number) VALUES ('7c5fe459-a4ef-409b-a542-7795e872fe73', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Cyril Hlavička', 9) ON CONFLICT DO NOTHING;
+INSERT INTO players (id, team_id, name, number) VALUES ('fff726bd-fa41-41bd-a35a-5055b0f8dafe', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Petr Faulík', 10) ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('07ccdab4-4d68-48a3-adeb-231503031b76', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Jonáš Dlouhý', 11) ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('a3095bc6-4dd9-4502-aabf-1973749552b4', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Radek Kopáček', 14) ON CONFLICT DO NOTHING;
 INSERT INTO teams (id, group_id, name) VALUES ('0c581463-6b2d-45d8-ae15-0b54b08c2120', '8a613c2b-828c-412f-a1b2-8d5d59ba0e0e', 'Sokol Zlatá Kopačka') ON CONFLICT DO NOTHING;

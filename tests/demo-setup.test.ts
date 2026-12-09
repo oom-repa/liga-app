@@ -40,9 +40,10 @@ test("založí jen chybějící demo účty přes sign-up/email a označí je ja
   assert.deepEqual(JSON.parse(String(f.calls[0].init.body)), {
     email: "kapitan@liga-app-demo.cz",
     password: "heslo-123456",
-    name: "Demo kapitán",
+    name: "Karel Dřevák",
   });
   assert.ok(db.queries.some((q) => q.includes('"emailVerified" = true')));
+  assert.equal(db.queries.filter((q) => q.includes("SET name = $1")).length, DEMO_ACCOUNT_LIST.length);
 });
 
 test("když účty existují, nic nezakládá (idempotentní)", async () => {
