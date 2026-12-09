@@ -2,8 +2,9 @@ import { and, asc, eq } from "drizzle-orm";
 import { assignRole, linkPlayer, removeRole } from "./actions";
 import { AdminNav } from "./nav";
 import { MatchList } from "@/components/match-list";
+import { ResultReports } from "@/components/result-reports";
 import { db } from "@/lib/db";
-import { currentSeason, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
+import { currentSeason, resultReports, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
 import { myRoles, ROLE_LABELS } from "@/lib/roles";
 import { matches, players, teams } from "@/lib/schema";
 
@@ -24,6 +25,7 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const { chyba } = await searchParams;
   const toApprove = season ? await seasonMatches(season.id, and(eq(matches.seasonId, season.id), eq(matches.status, "finished"))) : [];
   const users = await usersWithRoles();
+  const reports = await resultReports();
   const teamList = season ? (await seasonGroups(season.id)).flatMap((g) => g.teams) : [];
   const playerList = teamList.length
     ? await db().select({ id: players.id, name: players.name, number: players.number, team: teams.name }).from(players).innerJoin(teams, eq(teams.id, players.teamId)).orderBy(asc(teams.name), asc(players.number))
@@ -38,6 +40,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <section className="card">
         <h2 className="mb-2 font-bold">Ke schválení</h2>
         {toApprove.length ? <MatchList matches={toApprove} href={(m) => `/admin/zapas/${m.id}`} /> : <p className="text-slate-500">Nic nečeká.</p>}
+      </section>
+
+      <section className="card">
+        <h2 className="mb-2 font-bold">Nahlášené chyby ve výsledcích</h2>
+        <ResultReports reports={reports} linkToMatch />
       </section>
 
       <section className="card grid gap-3">

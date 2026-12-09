@@ -1,5 +1,6 @@
 import { notFound } from "next/navigation";
 import { EventList } from "@/components/event-list";
+import { ReportResultLink } from "@/components/feedback";
 import { LiveScoreboard } from "@/components/live";
 import { formatDateTime } from "@/lib/format";
 import { liveSource } from "@/lib/live-source";
@@ -22,6 +23,11 @@ export default async function MatchPage({ params }: { params: Promise<{ id: stri
         {match.round}. kolo · {formatDateTime(match.startsAt)} · {match.place}
       </p>
       <LiveScoreboard source={source} home={match.home} away={match.away} />
+      {match.status !== "scheduled" && (
+        <p className="-mt-2 text-right">
+          <ReportResultLink matchId={match.id} />
+        </p>
+      )}
       <section className="card">
         <h2 className="mb-2 font-bold">Průběh</h2>
         <EventList events={events} homeTeamId={match.homeTeamId} />

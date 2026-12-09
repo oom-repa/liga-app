@@ -2,6 +2,7 @@
 
 import { and, eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
+import { redirect } from "next/navigation";
 import { requireUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { scoreFromEvents, type EventType } from "@/lib/league";
@@ -104,6 +105,8 @@ export async function saveLineup(matchId: string, formData: FormData) {
     if (chosen.length) await tx.insert(matchLineups).values(chosen);
   });
   revalidatePath(`/tym/sestava/${matchId}`);
+  // Příznak pro jednorázovou otázku kapitánovi (palec nahoru / dolů).
+  redirect(`/tym/sestava/${matchId}?ulozeno=1`);
 }
 
 /* ---------- Hráč ---------- */

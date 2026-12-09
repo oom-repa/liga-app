@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import Link from "next/link";
+import { FeedbackWidget } from "@/components/feedback";
 import { SignOutButton } from "@/components/sign-out-button";
 import { myRoles } from "@/lib/roles";
 import "./globals.css";
@@ -38,7 +39,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             </span>
           </div>
         </header>
-        <main className="mx-auto max-w-3xl px-4 py-5">{children}</main>
+        <main className="mx-auto max-w-3xl px-4 py-5 pb-16">{children}</main>
+        <FeedbackWidget />
       </body>
     </html>
   );

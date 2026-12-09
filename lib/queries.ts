@@ -1,7 +1,7 @@
-import { and, asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { db } from "./db";
 import { computeStandings } from "./league";
-import { attendance, groups, leagues, matchEvents, matchLineups, matches, players, seasons, teams, userRoles, type Match } from "./schema";
+import { attendance, feedback, groups, leagues, matchEvents, matchLineups, matches, players, seasons, teams, userRoles, type Match } from "./schema";
 
 /** Aktuální sezóna (MVP = jedna liga) i s názvem ligy. */
 export async function currentSeason() {
@@ -129,4 +129,10 @@ export async function usersWithRoles() {
 export async function userByEmail(email: string) {
   const { rows } = await db().execute(sql`SELECT id::text AS id, name, email FROM neon_auth."user" WHERE lower(email) = lower(${email})`);
   return (rows[0] as AppUser | undefined) ?? null;
+}
+
+/** Hlášení „chyba ve výsledku“ pro organizátora (všechna, nebo jen k jednomu zápasu). */
+export async function resultReports(matchId?: string) {
+  const where = matchId ? and(eq(feedback.context, "chyba_vysledku"), eq(feedback.matchId, matchId)) : eq(feedback.context, "chyba_vysledku");
+  return db().select().from(feedback).where(where).orderBy(desc(feedback.createdAt)).limit(30);
 }

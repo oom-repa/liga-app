@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { pushLiveScore, submitMatch } from "@/app/actions";
+import { FeedbackQuestion } from "@/components/feedback";
 import { EVENT_LABELS, matchMinute, scoreFromEvents, type EventType } from "@/lib/league";
 import { useLocalState } from "@/lib/use-local-state";
 
@@ -10,7 +11,7 @@ export type Side = { teamId: string; name: string; players: { id: string; number
 type SideKey = "home" | "away";
 type Phase = "pred" | "1" | "pauza" | "2" | "konec" | "odeslano";
 type Event = { id: number; minute: number; type: EventType; side: SideKey; playerId: string | null };
-type State = { phase: Phase; halfMinutes: number; halfStartedAt: number | null; colors: Record<SideKey, string>; events: Event[] };
+type State = { phase: Phase; halfMinutes: number; halfStartedAt: number | null; colors: Record<SideKey, string>; events: Event[]; undos?: number };
 /** Rozpracovaná akce: typ události, minuta při ťuknutí a (až je známá) strana. */
 type Pick = { type: EventType; minute: number; side?: SideKey };
 
@@ -205,7 +206,7 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
           <div className="grid grid-cols-3 gap-2">
             <SmallButton onClick={() => setPick({ type: "penalty_goal", minute: minute() })}>Gól z penalty</SmallButton>
             <SmallButton onClick={() => setPick({ type: "own_goal", minute: minute() })}>Vlastní gól</SmallButton>
-            <SmallButton disabled={!state.events.length} onClick={() => commit({ ...state, events: state.events.slice(0, -1) })}>
+            <SmallButton disabled={!state.events.length} onClick={() => commit({ ...state, events: state.events.slice(0, -1), undos: (state.undos ?? 0) + 1 })}>
               ↶ Zpět
             </SmallButton>
           </div>
@@ -230,7 +231,7 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
       {state.phase === "konec" && (
         <div className="grid gap-3">
           <h2 className="text-xl font-black">Souhrn zápasu</h2>
-          <SmallButton disabled={!state.events.length} onClick={() => setState({ ...state, events: state.events.slice(0, -1) })}>
+          <SmallButton disabled={!state.events.length} onClick={() => setState({ ...state, events: state.events.slice(0, -1), undos: (state.undos ?? 0) + 1 })}>
             ↶ Zpět (smazat poslední událost)
           </SmallButton>
           {error && <p className="rounded bg-red-100 p-3 font-semibold text-red-800">{error}</p>}
@@ -246,6 +247,14 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
           <Link href={`/zapas/${matchId}`} className="underline">
             Zobrazit zápas
           </Link>
+          <FeedbackQuestion
+            id={`zapis:${matchId}`}
+            question="Stíhal jste zapisovat za hry? Co zdržovalo?"
+            placeholder="Co zdržovalo? (nepovinné)"
+            context="rozhodci_zapis"
+            matchId={matchId}
+            extra={{ "Počet událostí": state.events.length, "Použití „zpět“": state.undos ?? 0 }}
+          />
         </div>
       )}
 
