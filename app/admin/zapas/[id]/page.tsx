@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import { addEvent, approveMatch, deleteEvent } from "../../actions";
 import { EventList } from "@/components/event-list";
+import { ResultReports } from "@/components/result-reports";
 import { EVENT_LABELS } from "@/lib/league";
-import { matchDetail } from "@/lib/queries";
+import { matchDetail, resultReports } from "@/lib/queries";
 import { requireAdmin } from "@/lib/auth";
 
 export const metadata = { title: "Schválení zápasu – Liga" };
@@ -13,6 +14,7 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
   const detail = await matchDetail((await params).id);
   if (!detail) notFound();
   const { match, events, roster } = detail;
+  const reports = await resultReports(match.id);
 
   return (
     <div className="grid gap-4">
@@ -65,6 +67,13 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
           <button className="btn">Přidat událost</button>
         </form>
       </section>
+
+      {reports.length > 0 && (
+        <section className="card border-amber-300">
+          <h2 className="mb-2 font-bold">Nahlášené chyby ve výsledku</h2>
+          <ResultReports reports={reports} />
+        </section>
+      )}
 
       {match.status !== "approved" && (
         <form action={approveMatch.bind(null, match.id)}>

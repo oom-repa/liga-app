@@ -64,6 +64,12 @@ Organizátorem je jen účet, jehož e-mail je v env `ADMIN_EMAILS` (čárkami o
 
 Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i zavření prohlížeče). Na server jde průběžně jen skóre pro live a po konci zápasu celý zápis; tabulka se počítá jen ze schválených zápasů.
 
+## Zpětná vazba
+
+Tlačítko „Zpětná vazba“ je na každé stránce (i pro nepřihlášené): typ Chyba / Nápad / Dojem, text (s diktováním) a nepovinné „Kdo jste“. Samo se přiloží adresa stránky, verze (commit), účet a role, prohlížeč, velikost okna a poslední chyba z konzole. Otázky ve správnou chvíli (palec + nepovinná věta, nejvýš jednou za návštěvu): rozhodčí po odeslání zápisu (s počtem událostí a použití „zpět“), kapitán po uložení sestavy. Na veřejné stránce zápasu je odkaz „Chyba ve výsledku?“ – hlášení vidí organizátor v `/admin` a u zápasu. Odkaz `?od=jmeno` se uloží do cookie a přidá ke všemu, co ten člověk pošle.
+
+Ukládá se do tabulky `feedback` (`migrations/002_feedback.sql`) a s env `FEEDBACK_GITHUB_TOKEN` se zároveň založí issue v soukromém repu `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `liga-app`. Token zůstává na serveru (`app/feedback-actions.ts`), UI je v `components/feedback.tsx`.
+
 ## Struktura
 
 - `app/` – stránky, server actions, `app/api/live` (živé skóre: GET = záložní obnovování, POST = zapečetěný živý dotaz), `app/api/health`

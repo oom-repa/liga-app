@@ -1,4 +1,4 @@
-import { boolean, integer, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
+import { boolean, integer, jsonb, pgTable, primaryKey, text, timestamp, uuid } from "drizzle-orm/pg-core";
 
 // Zrcadlí migrations/*.sql – tabulky se zakládají migracemi, ne Drizzlem.
 
@@ -97,7 +97,30 @@ export const userRoles = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.role] })],
 );
 
+export const feedback = pgTable("feedback", {
+  id: uuid("id").primaryKey().defaultRandom(),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  kind: text("kind", { enum: ["bug", "idea", "impression", "rating"] }).notNull(),
+  context: text("context").notNull().default("panel"),
+  message: text("message").notNull().default(""),
+  rating: text("rating", { enum: ["up", "down"] }),
+  who: text("who").notNull().default(""),
+  ref: text("ref").notNull().default(""),
+  pageUrl: text("page_url").notNull().default(""),
+  appVersion: text("app_version").notNull().default(""),
+  userId: text("user_id"),
+  userEmail: text("user_email"),
+  roles: text("roles").notNull().default(""),
+  userAgent: text("user_agent").notNull().default(""),
+  viewport: text("viewport").notNull().default(""),
+  lastError: text("last_error").notNull().default(""),
+  matchId: uuid("match_id"),
+  extra: jsonb("extra").$type<Record<string, unknown>>().notNull().default({}),
+  issueUrl: text("issue_url"),
+});
+
 export type Match = typeof matches.$inferSelect;
+export type Feedback = typeof feedback.$inferSelect;
 export type Player = typeof players.$inferSelect;
 export type Team = typeof teams.$inferSelect;
 export type Role = (typeof userRoles.$inferSelect)["role"];

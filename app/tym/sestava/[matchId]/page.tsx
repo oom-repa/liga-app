@@ -1,6 +1,7 @@
 import { and, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { saveLineup } from "@/app/actions";
+import { FeedbackQuestion } from "@/components/feedback";
 import { SubmitButton } from "@/components/submit-button";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
@@ -11,9 +12,16 @@ import { matchLineups, matches } from "@/lib/schema";
 export const metadata = { title: "Sestava – Liga" };
 
 /** Kapitán nakliká sestavu ze soupisky; čísla dresů jsou předvyplněná. */
-export default async function LineupPage({ params }: { params: Promise<{ matchId: string }> }) {
+export default async function LineupPage({
+  params,
+  searchParams,
+}: {
+  params: Promise<{ matchId: string }>;
+  searchParams: Promise<{ ulozeno?: string }>;
+}) {
   const { teamId } = await requireRole("captain");
   const { matchId } = await params;
+  const { ulozeno } = await searchParams;
   const [row] = await db().select().from(matches).where(eq(matches.id, matchId));
   if (!row || !teamId || ![row.homeTeamId, row.awayTeamId].includes(teamId)) notFound();
   const [match] = await withTeamNames([row]);
@@ -33,6 +41,15 @@ export default async function LineupPage({ params }: { params: Promise<{ matchId
         </p>
         {saved.length > 0 && <p className="text-sm text-green-700">Sestava uložena ({saved.length} hráčů).</p>}
       </div>
+      {ulozeno && saved.length > 0 && (
+        <FeedbackQuestion
+          id={`sestava:${matchId}`}
+          question="Šlo vám skládání sestavy dobře?"
+          context="kapitan_sestava"
+          matchId={matchId}
+          extra={{ "Hráčů v sestavě": saved.length }}
+        />
+      )}
       <form action={saveLineup.bind(null, matchId)} className="card grid gap-1">
         {roster.map((p) => (
           <label key={p.id} className="flex items-center gap-3 rounded-lg px-1 py-2 text-lg has-[:checked]:bg-green-50">
