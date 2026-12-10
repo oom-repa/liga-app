@@ -5,17 +5,19 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
+import { guardDemo } from "@/lib/demo-guard";
 import { roundRobin, scoreFromEvents } from "@/lib/league";
 import { userByEmail } from "@/lib/queries";
 import { groups, leagues, matchEvents, matches, seasons, teamMembers, teams, userRoles, type Role } from "@/lib/schema";
 
-// Akce organizátora ligy (= admin podle ADMIN_EMAILS). Každá začíná kontrolou.
+// Akce organizátora ligy (= admin podle ADMIN_EMAILS). Každá začíná kontrolou; demo organizátor
+// (veřejný přístup) smí měnit jen ukázkovou ligu a demo účty (guardDemo, lib/demo-guard.ts).
 const organizer = requireAdmin;
 
 /* ---------- Struktura ligy ---------- */
 
 export async function createLeagueSeason(formData: FormData) {
-  await organizer();
+  await guardDemo(await organizer(), { createsLeague: true });
   const [league] = await db().insert(leagues).values({ name: String(formData.get("league")) }).returning();
   await db().update(seasons).set({ isCurrent: false });
   await db()
@@ -25,14 +27,14 @@ export async function createLeagueSeason(formData: FormData) {
 }
 
 export async function createGroup(seasonId: string, formData: FormData) {
-  await organizer();
+  await guardDemo(await organizer(), { seasonId });
   await db().insert(groups).values({ seasonId, name: String(formData.get("name")) });
   revalidatePath("/admin/liga");
 }
 
 /** Import týmů: jeden název na řádek. */
 export async function importTeams(groupId: string, formData: FormData) {
-  await organizer();
+  await guardDemo(await organizer(), { groupId });
   const names = String(formData.get("names"))
     .split("\n")
     .map((n) => n.trim())
@@ -49,7 +51,7 @@ function pragueTime(date: string, time: string, plusDays = 0, plusHours = 0) {
 }
 
 export async function createMatch(seasonId: string, formData: FormData) {
-  await organizer();
+  await guardDemo(await organizer(), { seasonId, teamIds: [String(formData.get("home")), String(formData.get("away"))] });
   const [home] = await db().select().from(teams).where(eq(teams.id, String(formData.get("home"))));
   await db()
     .insert(matches)
@@ -67,8 +69,8 @@ export async function createMatch(seasonId: string, formData: FormData) {
 
 /** Rozpis skupiny každý s každým: kola po týdnu (nebo jiném intervalu) od zadaného data. */
 export async function generateSchedule(seasonId: string, formData: FormData) {
-  await organizer();
   const groupId = String(formData.get("group"));
+  await guardDemo(await organizer(), { seasonId, groupId });
   const groupTeams = await db().select().from(teams).where(eq(teams.groupId, groupId));
   const firstRound = Number(formData.get("firstRound")) || 1;
   const days = Number(formData.get("days")) || 7;
@@ -90,8 +92,8 @@ export async function generateSchedule(seasonId: string, formData: FormData) {
 }
 
 export async function assignReferee(matchId: string, formData: FormData) {
-  await organizer();
   const refereeId = String(formData.get("referee")) || null;
+  await guardDemo(await organizer(), { matchId, userIds: refereeId ? [refereeId] : [] });
   await db().update(matches).set({ refereeId }).where(eq(matches.id, matchId));
   revalidatePath("/admin/zapasy");
 }
@@ -107,15 +109,15 @@ async function recomputeScore(matchId: string) {
 }
 
 export async function approveMatch(matchId: string) {
-  await organizer();
+  await guardDemo(await organizer(), { matchId });
   await db().update(matches).set({ status: "approved", period: "konec" }).where(eq(matches.id, matchId));
   revalidatePath("/", "layout");
   redirect("/admin");
 }
 
 export async function addEvent(matchId: string, formData: FormData) {
-  await organizer();
   const [teamId, playerId] = String(formData.get("player")).split(":");
+  await guardDemo(await organizer(), { matchId, teamIds: [teamId] });
   await db()
     .insert(matchEvents)
     .values({
@@ -129,7 +131,7 @@ export async function addEvent(matchId: string, formData: FormData) {
 }
 
 export async function deleteEvent(matchId: string, eventId: string) {
-  await organizer();
+  await guardDemo(await organizer(), { matchId });
   await db().delete(matchEvents).where(and(eq(matchEvents.id, eventId), eq(matchEvents.matchId, matchId)));
   await recomputeScore(matchId);
 }
@@ -137,12 +139,13 @@ export async function deleteEvent(matchId: string, eventId: string) {
 /* ---------- Uživatelé a role ---------- */
 
 export async function assignRole(formData: FormData) {
-  await organizer();
+  const me = await organizer();
   const user = await userByEmail(String(formData.get("email")));
   if (!user) redirect("/admin?chyba=Uživatel s tímto e-mailem není registrovaný");
   const role = String(formData.get("role")) as Role;
   if (role !== "referee" && role !== "captain") throw new Error("Neznámá role"); // organizátora určuje ADMIN_EMAILS
   const teamId = role === "captain" ? String(formData.get("team")) : null;
+  await guardDemo(me, { userEmails: [user.email], teamIds: teamId ? [teamId] : [] });
   await db()
     .insert(userRoles)
     .values({ userId: user.id, role, teamId })
@@ -151,17 +154,18 @@ export async function assignRole(formData: FormData) {
 }
 
 export async function removeRole(userId: string, role: Role) {
-  await organizer();
+  await guardDemo(await organizer(), { userIds: [userId] });
   await db().delete(userRoles).where(and(eq(userRoles.userId, userId), eq(userRoles.role, role)));
   revalidatePath("/admin");
 }
 
 /** Propojí účet s hráčem soupisky (a přidá roli hráč). */
 export async function linkPlayer(formData: FormData) {
-  await organizer();
+  const me = await organizer();
   const user = await userByEmail(String(formData.get("email")));
   if (!user) redirect("/admin?chyba=Uživatel s tímto e-mailem není registrovaný");
   const playerId = String(formData.get("player"));
+  await guardDemo(me, { userEmails: [user.email], playerId });
   await db().insert(teamMembers).values({ userId: user.id, playerId }).onConflictDoUpdate({ target: teamMembers.userId, set: { playerId } });
   await db().insert(userRoles).values({ userId: user.id, role: "player" }).onConflictDoNothing();
   revalidatePath("/admin");
