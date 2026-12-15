@@ -1,5 +1,7 @@
 import Link from "next/link";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { DEMO_ACCOUNT_LIST } from "@/lib/demo-account";
+import { myRoles } from "@/lib/roles";
 
 export const metadata = { title: "O tomto demu – Liga" };
 
@@ -20,7 +22,7 @@ const WORKS = [
 const SIMULATED = [
   "Liga, týmy, hráči i výsledky jsou vymyšlené.",
   "Demo účty sdílí všichni návštěvníci; co kdo změní, uvidí i ostatní, dokud se data neobnoví.",
-  "Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden.",
+  "Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden. Organizátor může demo kdykoli vrátit do výchozího stavu tlačítkem „Přegenerovat demo data“.",
   "Registrace je jen pro pozvané; na vyzkoušení stačí tlačítka „Vyzkoušet jako …“.",
   "Appka neposílá e-maily ani oznámení a neřeší platby.",
 ];
@@ -33,7 +35,8 @@ const STEPS = [
   "„Vyzkoušet jako hráč Petr“: potvrďte účast a podívejte se na své statistiky.",
 ];
 
-export default function AboutDemoPage() {
+export default async function AboutDemoPage() {
+  const { roles } = await myRoles();
   return (
     <div className="grid gap-4">
       <h1 className="text-2xl font-black">O tomto demu</h1>
@@ -91,6 +94,18 @@ export default function AboutDemoPage() {
         <Link href="/auth/sign-in" className="btn-primary text-center">
           Na přihlášení a „Vyzkoušet jako …“
         </Link>
+      </section>
+
+      <section className="card grid gap-2">
+        <h2 className="font-bold">Vrátit demo do výchozího stavu</h2>
+        {roles.includes("organizer") ? (
+          <RegenerateDemoButton />
+        ) : (
+          <p className="text-sm text-slate-500">
+            Po ukázce smaže všechny změny a nahraje výchozí data tlačítko „Přegenerovat demo data“. Vidí ho organizátor (stačí „Vyzkoušet jako
+            organizátor“) tady a v administraci.
+          </p>
+        )}
       </section>
     </div>
   );

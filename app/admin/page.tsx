@@ -2,6 +2,7 @@ import { and, asc, eq } from "drizzle-orm";
 import { assignRole, linkPlayer, removeRole } from "./actions";
 import { AdminNav } from "./nav";
 import { MatchList } from "@/components/match-list";
+import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { ResultReports } from "@/components/result-reports";
 import { db } from "@/lib/db";
 import { isDemoEmail, visibleToDemo } from "@/lib/demo-scope";
@@ -49,6 +50,11 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <section className="card">
         <h2 className="mb-2 font-bold">Nahlášené chyby ve výsledcích</h2>
         <ResultReports reports={reports} linkToMatch viewerEmail={viewer} />
+      </section>
+
+      <section className="card grid gap-2">
+        <h2 className="font-bold">Demo data</h2>
+        <RegenerateDemoButton />
       </section>
 
       <section className="card grid gap-3">

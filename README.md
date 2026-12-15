@@ -71,7 +71,7 @@ Stejný text je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v hlavič
 **Co je simulované nebo zatím chybí**
 - Liga, týmy, hráči i výsledky jsou vymyšlené.
 - Demo účty sdílí všichni návštěvníci; co kdo změní, uvidí i ostatní, dokud se data neobnoví.
-- Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden.
+- Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden. Organizátor může demo kdykoli vrátit do výchozího stavu tlačítkem „Přegenerovat demo data“.
 - Registrace je jen pro pozvané; na vyzkoušení stačí tlačítka „Vyzkoušet jako …“.
 - Appka neposílá e-maily ani oznámení a neřeší platby.
 
@@ -124,6 +124,8 @@ Na každou roli je jeden účet. Skryté aliasy (na stránce se neukazují): `de
 Demo účty i data vznikají samy, nic se nespouští ručně:
 - **Build** (`vercel-build`, po migracích, jen produkce): `scripts/demo-setup.mjs` nahraje `seed.sql`, založí chybějící demo účty, nastaví jim zobrazovaná jména a přidělí role (`demo-roles.sql`). Vše idempotentní. Účty zakládá `lib/demo-setup.mjs` oficiálním endpointem Neon Auth `<NEON_AUTH_BASE_URL>/sign-up/email` volaným ze serveru (heslo hashuje Neon Auth sám; Origin = produkční adresa z `VERCEL_PROJECT_PRODUCTION_URL`) a pak je v `neon_auth."user"` označí jako ověřené, kdyby Neon Auth vyžadoval ověření e-mailu. Chyba v tomto kroku nasazení nezastaví.
 - **Pojistka při přihlášení:** když demo přihlášení selže, protože účet chybí, `app/api/auth/[...path]` účet založí stejnou cestou, přidělí role a přihlásí znovu.
+
+**Přegenerovat demo data:** tlačítko v `/admin` (sekce „Demo data“) a na `/o-demu` (jen pro organizátora, i demo organizátora) po potvrzení smaže všechno v ukázkové lize (zápasy, zápisy, sestavy, účast, skupiny, týmy, soupisky) a role demo účtů, nahraje znovu `seed.sql` (data i název sezóny podle dneška), založí chybějící demo účty a přidělí role (`regenerateDemoData` v `lib/demo-reset.ts`). Skutečné ligy a účty se nemění. Automatické testy jsou jen jednotkové bez databáze, demo data tedy nezanechávají; `tests/seed.test.ts` hlídá, že seed neobsahuje testovací zbytky ani pevná data.
 
 Při prvním demo přihlášení dne se zápasy ukázkové sezóny obnoví ze `seed.sql` a `demo-roles.sql` (`lib/demo-reset.ts`), takže demo rozhodčí má vždy zápasy „dnes“ (2. kolo) a zápis jde hned vyzkoušet a pak jako organizátor schválit. Demo organizátor smí na serveru měnit jen ukázkovou ligu ze seedu a demo účty (`lib/demo-scope.ts`, `lib/demo-guard.ts`); ostatní data jen čte. Skutečné účty demo organizátor nevidí: v „Uživatelé a role“ a v nabídce rozhodčích jsou jen demo účty a kontakty z hlášení se mu maskují (`visibleToDemo`, `contactFor` v `lib/demo-scope.ts`). Kdo nemá žádnou roli, dostane po přihlášení ukázkové role kapitána FC Dřevěné Nohy a hráče č. 10 téhož týmu (`lib/demo-data.ts`).
 
