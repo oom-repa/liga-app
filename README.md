@@ -66,6 +66,7 @@ Stejný text je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v hlavič
 - Kapitán: soupiska a sestava na zápas zaškrtáním, přehled potvrzené účasti.
 - Hráč: přijdu / nepřijdu, vlastní statistiky a porovnání s jiným hráčem.
 - Organizátor: rozpis každý s každým, přidělení rozhodčích, skupiny, týmy a role.
+- Veřejná stránka týmu (klik na tým v tabulce): nejbližší zápas, výsledky, střelci a soupiska.
 - Tlačítko „Zpětná vazba“ na každé stránce – hlášení opravdu dojde autorovi.
 
 **Co je simulované nebo zatím chybí**
@@ -74,6 +75,7 @@ Stejný text je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v hlavič
 - Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden. Organizátor může demo kdykoli vrátit do výchozího stavu tlačítkem „Přegenerovat demo data“.
 - Registrace je jen pro pozvané; na vyzkoušení stačí tlačítka „Vyzkoušet jako …“.
 - Appka neposílá e-maily ani oznámení a neřeší platby.
+- Nabídka „Tým plus“ (na veřejné stránce týmu a u kapitána) je zatím jen ukázka: tlačítko „Chci“ uloží zájem a kontakt, funkce samotné ještě nejsou.
 
 **Ukázka za pět minut**
 1. Bez přihlášení otevřete úvodní stránku: tabulky skupin, výsledky kol a střelci.
@@ -86,7 +88,7 @@ Stejný text je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v hlavič
 
 | Role | Kde | Co dělá |
 | --- | --- | --- |
-| Veřejnost | `/`, `/zapasy`, `/strelci`, `/zapas/[id]` | tabulky skupin, výsledky a rozpis po kolech, střelci, live skóre |
+| Veřejnost | `/`, `/zapasy`, `/strelci`, `/zapas/[id]`, `/tymy/[id]` | tabulky skupin, výsledky a rozpis po kolech, střelci, live skóre, stránka týmu s nabídkou Tým plus |
 | Rozhodčí | `/rozhodci` | moje zápasy → zápis: start, poločasy, gól, karty (virtuální karta přes celý displej), penalta, vlastní gól, zpět, odeslat |
 | Kapitán | `/tym` | soupiska, sestava na zápas, přehled potvrzené účasti |
 | Hráč | `/hrac` | profil, statistiky, přijdu/nepřijdu, porovnání s jiným hráčem |
@@ -101,6 +103,10 @@ Rozepsaný zápis žije v `localStorage` telefonu (přežije výpadek signálu i
 Tlačítko „Zpětná vazba“ je na každé stránce (i pro nepřihlášené): typ Chyba / Nápad / Dojem, text (s diktováním) a nepovinné „Kdo jste“. Samo se přiloží adresa stránky, verze (commit), účet a role, prohlížeč, velikost okna a poslední chyba z konzole. Otázky ve správnou chvíli (palec + nepovinná věta, nejvýš jednou za návštěvu): rozhodčí po odeslání zápisu (s počtem událostí a použití „zpět“), kapitán po uložení sestavy. Na veřejné stránce zápasu je odkaz „Chyba ve výsledku?“ – hlášení vidí organizátor v `/admin` a u zápasu. Odkaz `?od=jmeno` se uloží do cookie a přidá ke všemu, co ten člověk pošle.
 
 Ukládá se do tabulky `feedback` (`migrations/002_feedback.sql`) a s env `FEEDBACK_GITHUB_TOKEN` se zároveň založí issue v soukromém repu `FEEDBACK_GITHUB_REPO` (výchozí `oom-repa/zpetna-vazba`) se štítkem `liga-app`. Token zůstává na serveru (`app/feedback-actions.ts`), UI je v `components/feedback.tsx`.
+
+## Ověření zájmu (Tým plus)
+
+Na veřejné stránce týmu (`/tymy/[id]`, odkaz z tabulky) a v sekci kapitána (`/tym`) je nabídka „Tým plus“ se třemi chystanými funkcemi (docházka s připomínkami, automatický příspěvek s výsledkem, vlastní stránka týmu) a tlačítkem „Chci“ (fake door, `components/interest-offer.tsx`). Zájem s názvem týmu a kontaktem se uloží do tabulky `feedback` (kontext `zajem_tym_plus`, bez nové migrace) a jako ostatní zpětná vazba jde i do repa se zpětnou vazbou. Organizátor v `/admin` vidí v sekci „Zájem o placenou verzi“ počet týmů, které projevily zájem, a seznam zájemců (demo organizátorovi se kontakty maskují). Cena v appce zatím není.
 
 ## Struktura
 

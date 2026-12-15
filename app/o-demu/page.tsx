@@ -16,6 +16,7 @@ const WORKS = [
   "Kapitán: soupiska a sestava na zápas zaškrtáním, přehled potvrzené účasti.",
   "Hráč: přijdu / nepřijdu, vlastní statistiky a porovnání s jiným hráčem.",
   "Organizátor: rozpis každý s každým, přidělení rozhodčích, skupiny, týmy a role.",
+  "Veřejná stránka týmu (klik na tým v tabulce): nejbližší zápas, výsledky, střelci a soupiska.",
   "Tlačítko „Zpětná vazba“ na každé stránce – hlášení opravdu dojde autorovi.",
 ];
 
@@ -25,6 +26,7 @@ const SIMULATED = [
   "Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden. Organizátor může demo kdykoli vrátit do výchozího stavu tlačítkem „Přegenerovat demo data“.",
   "Registrace je jen pro pozvané; na vyzkoušení stačí tlačítka „Vyzkoušet jako …“.",
   "Appka neposílá e-maily ani oznámení a neřeší platby.",
+  "Nabídka „Tým plus“ (na veřejné stránce týmu a u kapitána) je zatím jen ukázka: tlačítko „Chci“ uloží zájem a kontakt, funkce samotné ještě nejsou.",
 ];
 
 const STEPS = [

@@ -5,8 +5,10 @@ import { MatchList } from "@/components/match-list";
 import { RegenerateDemoButton } from "@/components/regenerate-demo-button";
 import { ResultReports } from "@/components/result-reports";
 import { db } from "@/lib/db";
-import { isDemoEmail, visibleToDemo } from "@/lib/demo-scope";
-import { currentSeason, resultReports, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
+import { contactFor, isDemoEmail, visibleToDemo } from "@/lib/demo-scope";
+import { formatDateTime } from "@/lib/format";
+import { INTEREST_CONTEXTS, INTEREST_KEYS, summarizeInterest } from "@/lib/interest";
+import { currentSeason, interestRows, resultReports, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
 import { myRoles, ROLE_LABELS } from "@/lib/roles";
 import { matches, players, teams } from "@/lib/schema";
 
@@ -31,6 +33,8 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   // Demo organizátor (veřejné tlačítko „Vyzkoušet jako organizátor“) vidí jen demo účty, ne skutečné uživatele.
   const users = visibleToDemo(viewer, await usersWithRoles());
   const reports = await resultReports();
+  const interest = await interestRows();
+  const interestSummary = summarizeInterest(interest);
   const teamList = season ? (await seasonGroups(season.id)).flatMap((g) => g.teams) : [];
   const playerList = teamList.length
     ? await db().select({ id: players.id, name: players.name, number: players.number, team: teams.name }).from(players).innerJoin(teams, eq(teams.id, players.teamId)).orderBy(asc(teams.name), asc(players.number))
@@ -45,6 +49,38 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
       <section className="card">
         <h2 className="mb-2 font-bold">Ke schválení</h2>
         {toApprove.length ? <MatchList matches={toApprove} href={(m) => `/admin/zapas/${m.id}`} /> : <p className="text-slate-500">Nic nečeká.</p>}
+      </section>
+
+      <section className="card grid gap-2" data-testid="interest">
+        <h2 className="font-bold">Zájem o placenou verzi</h2>
+        <p className="flex flex-wrap gap-x-6 gap-y-1">
+          <span>
+            Tým plus: <b className="text-xl">{interestSummary.teamPlusTeams}</b> {interestSummary.teamPlusTeams === 1 ? "tým" : interestSummary.teamPlusTeams >= 2 && interestSummary.teamPlusTeams <= 4 ? "týmy" : "týmů"}
+            <span className="text-sm text-slate-500"> ({interestSummary.teamPlusRequests}× „Chci“)</span>
+          </span>
+          <span>
+            Vést celou ligu (z rychlého zápasu): <b className="text-xl">{interestSummary.league}</b>
+          </span>
+        </p>
+        {interest.length > 0 && (
+          <ul className="grid gap-1 text-sm">
+            {interest.slice(0, 30).map((r) => (
+              <li key={r.id} className="border-t border-slate-100 pt-1">
+                <span className="font-medium">{r.context === INTEREST_CONTEXTS.teamPlus ? "Tým plus" : "Liga"}</span>
+                {" · "}
+                {String(r.extra[INTEREST_KEYS.team] ?? "") || "bez názvu"}
+                {" · "}
+                {contactFor(viewer, r.who || r.userEmail) || "bez kontaktu"}
+                <span className="text-xs text-slate-500">
+                  {" · "}
+                  {formatDateTime(r.createdAt)}
+                  {r.extra[INTEREST_KEYS.source] ? ` · ${String(r.extra[INTEREST_KEYS.source])}` : ""}
+                  {isDemoEmail(r.userEmail) && " · z demo účtu"}
+                </span>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section className="card">
