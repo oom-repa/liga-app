@@ -22,13 +22,30 @@ const LIGHT = new Set(["#facc15", "#ffffff"]);
 const timestamp = () => Date.now();
 const text = (color: string) => (LIGHT.has(color) ? "#111827" : "#ffffff");
 
+/** Událost předaná při odeslání rychlého zápasu (strana a id hráče ze `Side.players`). */
+export type FinishedEvent = { minute: number; type: EventType; side: SideKey; playerId: string | null };
+
 /**
  * Zápis zápasu rozhodčím. Celý stav žije v localStorage (funguje i bez signálu),
  * na server jde jen průběžné skóre pro live (když je síť) a na konci celý zápis.
+ * `onFinish` = rychlý zápas bez ligy (app/rychly-zapas): nic se neposílá na server,
+ * „Odeslat“ předá události rodiči, který z nich udělá odkaz na výsledek.
  */
-export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string; halfMinutes: number; home: Side; away: Side }) {
+export function Recorder({
+  matchId,
+  halfMinutes,
+  home,
+  away,
+  onFinish,
+}: {
+  matchId: string;
+  halfMinutes: number;
+  home: Side;
+  away: Side;
+  onFinish?: (events: FinishedEvent[], halfMinutes: number) => void;
+}) {
   const initial: State = { phase: "pred", halfMinutes, halfStartedAt: null, colors: { home: JERSEYS[0], away: JERSEYS[1] }, events: [] };
-  const [state, setState] = useLocalState<State>(`zapis:${matchId}`, initial);
+  const [state, setState] = useLocalState<State>(onFinish ? `rychly-zapas:${matchId}` : `zapis:${matchId}`, initial);
   const [pick, setPick] = useState<Pick | null>(null);
   const [flash, setFlash] = useState<"yellow" | "red" | null>(null);
   const [error, setError] = useState("");
@@ -49,7 +66,7 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
   function commit(next: State) {
     setState(next);
     const s = scoreFromEvents(toRecorded(next.events), home.teamId, away.teamId);
-    pushLiveScore(matchId, { home: s.home, away: s.away, period: PERIOD[next.phase] }).catch(() => {});
+    if (!onFinish) pushLiveScore(matchId, { home: s.home, away: s.away, period: PERIOD[next.phase] }).catch(() => {});
   }
 
   function addEvent(playerId: string | null) {
@@ -60,6 +77,13 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
 
   async function send() {
     setError("");
+    if (onFinish) {
+      onFinish(
+        state.events.map(({ minute, type, side, playerId }) => ({ minute, type, side, playerId })),
+        state.halfMinutes,
+      );
+      return;
+    }
     try {
       await submitMatch(matchId, toRecorded(state.events));
       setState({ ...state, phase: "odeslano" });
@@ -236,7 +260,7 @@ export function Recorder({ matchId, halfMinutes, home, away }: { matchId: string
           </SmallButton>
           {error && <p className="rounded bg-red-100 p-3 font-semibold text-red-800">{error}</p>}
           <BigButton color="#16a34a" onClick={send}>
-            Odeslat zápis
+            {onFinish ? "Hotovo – odkaz na výsledek" : "Odeslat zápis"}
           </BigButton>
         </div>
       )}
