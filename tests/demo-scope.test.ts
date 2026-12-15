@@ -31,3 +31,21 @@ test("demo organizátor nesmí měnit skutečné zápasy, týmy ani účty", () 
 test("skutečný organizátor není omezený", () => {
   assert.equal(demoScopeViolation("jan@firma.cz", { leagueIds: [realLeague], userEmails: ["eva@firma.cz"], createsLeague: true }), null);
 });
+
+test("demo organizátor vidí jen demo účty, skutečný organizátor všechny (#11)", async () => {
+  const { visibleToDemo } = await import("../lib/demo-scope.ts");
+  const users = [{ email: "jan@firma.cz" }, { email: DEMO_ACCOUNT_LIST[0].email }];
+  assert.deepEqual(visibleToDemo(demo, users), [users[1]]);
+  assert.deepEqual(visibleToDemo("admin@firma.cz", users), users);
+});
+
+test("kontakty se demo organizátorovi maskují (#11)", async () => {
+  const { contactFor, maskContact } = await import("../lib/demo-scope.ts");
+  assert.equal(maskContact("jan.novak@firma.cz"), "j…@f….cz");
+  assert.equal(maskContact("+420777123456"), "+4207…");
+  assert.equal(maskContact(DEMO_ACCOUNT_LIST[0].email), DEMO_ACCOUNT_LIST[0].email);
+  assert.equal(maskContact(""), "");
+  assert.equal(contactFor(demo, "jan.novak@firma.cz"), "j…@f….cz");
+  assert.equal(contactFor("admin@firma.cz", "jan.novak@firma.cz"), "jan.novak@firma.cz");
+  assert.ok(!contactFor(demo, "Jan Novák, 777123456").includes("777123456"));
+});

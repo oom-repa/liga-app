@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { StandingRow } from "@/lib/league";
 
 export function StandingsTable({ rows }: { rows: StandingRow[] }) {
@@ -19,7 +20,11 @@ export function StandingsTable({ rows }: { rows: StandingRow[] }) {
         {rows.map((r, i) => (
           <tr key={r.teamId}>
             <td>{i + 1}.</td>
-            <td className="font-medium">{r.name}</td>
+            <td className="font-medium">
+              <Link href={`/tymy/${r.teamId}`} className="hover:underline">
+                {r.name}
+              </Link>
+            </td>
             <td className="text-center">{r.played}</td>
             <td className="text-center">{r.won}</td>
             <td className="text-center">{r.drawn}</td>

@@ -1,9 +1,13 @@
 -- Fiktivní demo data: 1 liga, 2 skupiny, 8 týmů se soupiskami, rozpis 3 kol, 2 odehrané zápasy.
--- Data zápasů jsou relativní k datu seedu: 1. kolo před týdnem, 2. kolo dnes, 3. kolo za týden.
+-- Data zápasů (a název sezóny) jsou relativní k datu seedu: 1. kolo před týdnem, 2. kolo dnes, 3. kolo za týden.
 -- Idempotentní (pevná id, ON CONFLICT DO NOTHING). Spouštět ručně: npm run db:seed
 -- FC Dřevěné Nohy: č. 4 Karel Dřevák = demo kapitán (kapitan.karel), č. 10 Petr Faulík = demo hráč (hrac.petr).
 INSERT INTO leagues (id, name) VALUES ('570bf32e-f1ee-4f08-a3c1-ed062e6b3356', 'Pražská liga malé kopané (demo)') ON CONFLICT DO NOTHING;
 INSERT INTO seasons (id, league_id, name, half_minutes) VALUES ('74c8523d-1703-42a2-a0c1-ed3cf2228dab', '570bf32e-f1ee-4f08-a3c1-ed062e6b3356', 'Podzim 2026', 25) ON CONFLICT DO NOTHING;
+-- Název ukázkové sezóny podle dneška (leden–červen jaro, jinak podzim), ať demo nevypadá zastarale.
+UPDATE seasons SET name = (CASE WHEN extract(month FROM current_date) <= 6 THEN 'Jaro ' ELSE 'Podzim ' END) || extract(year FROM current_date)::int
+WHERE id = '74c8523d-1703-42a2-a0c1-ed3cf2228dab'
+  AND name IS DISTINCT FROM (CASE WHEN extract(month FROM current_date) <= 6 THEN 'Jaro ' ELSE 'Podzim ' END) || extract(year FROM current_date)::int;
 INSERT INTO groups (id, season_id, name) VALUES ('8a613c2b-828c-412f-a1b2-8d5d59ba0e0e', '74c8523d-1703-42a2-a0c1-ed3cf2228dab', 'Skupina A') ON CONFLICT DO NOTHING;
 INSERT INTO teams (id, group_id, name) VALUES ('444841be-5dbc-4bdd-a643-e94d6fc37cd4', '8a613c2b-828c-412f-a1b2-8d5d59ba0e0e', 'FC Dřevěné Nohy') ON CONFLICT DO NOTHING;
 INSERT INTO players (id, team_id, name, number) VALUES ('204fa03f-8a18-4337-a7f1-106123ab01c4', '444841be-5dbc-4bdd-a643-e94d6fc37cd4', 'Adam Kopáček', 1) ON CONFLICT DO NOTHING;

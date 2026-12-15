@@ -136,3 +136,13 @@ export async function resultReports(matchId?: string) {
   const where = matchId ? and(eq(feedback.context, "chyba_vysledku"), eq(feedback.matchId, matchId)) : eq(feedback.context, "chyba_vysledku");
   return db().select().from(feedback).where(where).orderBy(desc(feedback.createdAt)).limit(30);
 }
+
+/** Projevený zájem (Tým plus, vést celou ligu) z tabulky feedback, nejnovější první (lib/interest.ts). */
+export async function interestRows() {
+  return db()
+    .select()
+    .from(feedback)
+    .where(inArray(feedback.context, ["zajem_tym_plus", "zajem_liga"]))
+    .orderBy(desc(feedback.createdAt))
+    .limit(200);
+}

@@ -22,7 +22,7 @@ export function openFeedback(detail: OpenDetail = {}) {
   window.dispatchEvent(new CustomEvent<OpenDetail>(OPEN_EVENT, { detail }));
 }
 
-function browserContext(): Pick<FeedbackInput, "pageUrl" | "userAgent" | "viewport" | "lastError"> {
+export function browserContext(): Pick<FeedbackInput, "pageUrl" | "userAgent" | "viewport" | "lastError"> {
   return { pageUrl: location.href, userAgent: navigator.userAgent, viewport: `${window.innerWidth}×${window.innerHeight}`, lastError };
 }
 

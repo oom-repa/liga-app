@@ -22,10 +22,14 @@ export default async function RootLayout({ children }: { children: React.ReactNo
             <nav className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium">
               <Link href="/zapasy">Zápasy</Link>
               <Link href="/strelci">Střelci</Link>
+              <Link href="/rychly-zapas">Rychlý zápas</Link>
               {roles.includes("referee") && <Link href="/rozhodci">Rozhodčí</Link>}
               {roles.includes("captain") && <Link href="/tym">Můj tým</Link>}
               {user && <Link href="/hrac">Hráč</Link>}
               {user && <Link href="/admin">{roles.includes("organizer") ? "Organizátor" : "Role"}</Link>}
+              <Link href="/o-demu" className="text-slate-500">
+                O demu
+              </Link>
             </nav>
             <span className="ml-auto text-sm">
               {user ? (

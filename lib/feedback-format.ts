@@ -13,6 +13,9 @@ export const CONTEXT_LABELS: Record<string, string> = {
   rozhodci_zapis: "Rozhodčí po odeslání zápisu",
   kapitan_sestava: "Kapitán po uložení sestavy",
   chyba_vysledku: "Chyba ve výsledku zápasu",
+  rychly_zapas: "Po rychlém zápase",
+  zajem_tym_plus: "Zájem o Tým plus",
+  zajem_liga: "Zájem vést celou ligu (rychlý zápas)",
 };
 
 export const DEFAULT_FEEDBACK_REPO = "oom-repa/zpetna-vazba";

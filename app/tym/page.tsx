@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { eq } from "drizzle-orm";
 import { addPlayer, removePlayer, updatePlayer } from "@/app/actions";
+import { InterestOffer } from "@/components/interest-offer";
 import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
+import { INTEREST_CONTEXTS, TEAM_PLUS_FEATURES } from "@/lib/interest";
 import { requireRole } from "@/lib/roles";
 import { attendanceFor, teamRoster, teamUpcoming } from "@/lib/queries";
 import { teams } from "@/lib/schema";
@@ -19,7 +21,12 @@ export default async function TeamPage() {
 
   return (
     <div className="grid gap-4">
-      <h1 className="text-2xl font-black">{team.name}</h1>
+      <div>
+        <h1 className="text-2xl font-black">{team.name}</h1>
+        <Link href={`/tymy/${team.id}`} className="text-sm underline">
+          Veřejná stránka týmu
+        </Link>
+      </div>
 
       <section className="card">
         <h2 className="mb-2 font-bold">Nadcházející zápasy</h2>
@@ -71,6 +78,17 @@ export default async function TeamPage() {
           <button className="btn-primary">Přidat</button>
         </form>
       </section>
+
+      <InterestOffer
+        context={INTEREST_CONTEXTS.teamPlus}
+        source="sekce kapitána"
+        teamId={team.id}
+        teamName={team.name}
+        title="Tým plus"
+        intro="Chystáme rozšíření pro týmy. Chcete ho pro svůj tým? Dejte nám vědět."
+        features={TEAM_PLUS_FEATURES}
+        buttonLabel="Chci Tým plus pro náš tým"
+      />
     </div>
   );
 }

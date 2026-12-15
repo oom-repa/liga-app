@@ -40,6 +40,9 @@ export default async function Home() {
         <Link href="/strelci" className="underline">
           Tabulka střelců
         </Link>
+        <Link href="/rychly-zapas" className="underline">
+          Zapsat vlastní zápas
+        </Link>
       </p>
     </div>
   );
