@@ -29,3 +29,30 @@ export function demoScopeViolation(
   if ((target.userEmails ?? []).some((email) => !isDemoEmail(email))) return DEMO_SCOPE_ERROR;
   return null;
 }
+
+/**
+ * Co smí vidět demo organizátor (veřejný účet): skutečné účty a jejich adresy ne.
+ * Seznam uživatelů se mu filtruje na demo účty, cizí kontakty (hlášení, zájem) se maskují.
+ */
+export function visibleToDemo<T extends { email: string | null }>(actorEmail: string, users: T[]) {
+  return isDemoEmail(actorEmail) ? users.filter((u) => isDemoEmail(u.email)) : users;
+}
+
+/** `jan.novak@firma.cz` → `j…@f….cz`, telefon → `+420 7…`; demo účty a prázdné hodnoty beze změny. */
+export function maskContact(value: string | null | undefined) {
+  const text = (value ?? "").trim();
+  if (!text || isDemoEmail(text)) return text;
+  const at = text.indexOf("@");
+  if (at > 0) {
+    const domain = text.slice(at + 1);
+    const dot = domain.lastIndexOf(".");
+    const tld = dot > 0 ? domain.slice(dot) : "";
+    return `${text[0]}…@${domain[0] ?? ""}…${tld}`;
+  }
+  return `${text.slice(0, Math.min(6, Math.ceil(text.length / 3)))}…`;
+}
+
+/** Kontakt pro zobrazení: demo organizátor vidí jen maskovaný, ostatní organizátoři celý. */
+export function contactFor(actorEmail: string, value: string | null | undefined) {
+  return isDemoEmail(actorEmail) ? maskContact(value) : (value ?? "").trim();
+}

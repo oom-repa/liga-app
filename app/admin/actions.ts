@@ -6,6 +6,7 @@ import { redirect } from "next/navigation";
 import { requireAdmin } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { guardDemo } from "@/lib/demo-guard";
+import { DEMO_SCOPE_ERROR, isDemoEmail } from "@/lib/demo-scope";
 import { roundRobin, scoreFromEvents } from "@/lib/league";
 import { userByEmail } from "@/lib/queries";
 import { groups, leagues, matchEvents, matches, seasons, teamMembers, teams, userRoles, type Role } from "@/lib/schema";
@@ -138,8 +139,14 @@ export async function deleteEvent(matchId: string, eventId: string) {
 
 /* ---------- Uživatelé a role ---------- */
 
+/** Demo organizátor smí hledat jen demo účty; jinak by z hlášky „není registrovaný“ poznal, kdo appku používá. */
+function guardDemoLookup(me: { email: string }, email: string) {
+  if (isDemoEmail(me.email) && !isDemoEmail(email)) redirect(`/admin?chyba=${encodeURIComponent(DEMO_SCOPE_ERROR)}`);
+}
+
 export async function assignRole(formData: FormData) {
   const me = await organizer();
+  guardDemoLookup(me, String(formData.get("email")));
   const user = await userByEmail(String(formData.get("email")));
   if (!user) redirect("/admin?chyba=Uživatel s tímto e-mailem není registrovaný");
   const role = String(formData.get("role")) as Role;
@@ -162,6 +169,7 @@ export async function removeRole(userId: string, role: Role) {
 /** Propojí účet s hráčem soupisky (a přidá roli hráč). */
 export async function linkPlayer(formData: FormData) {
   const me = await organizer();
+  guardDemoLookup(me, String(formData.get("email")));
   const user = await userByEmail(String(formData.get("email")));
   if (!user) redirect("/admin?chyba=Uživatel s tímto e-mailem není registrovaný");
   const playerId = String(formData.get("player"));

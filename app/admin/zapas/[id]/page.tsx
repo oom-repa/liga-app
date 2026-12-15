@@ -10,7 +10,7 @@ export const metadata = { title: "Schválení zápasu – Liga" };
 
 /** Organizátor zkontroluje zápis, případně ho upraví, a schválí (= započte do tabulky). */
 export default async function ApprovePage({ params }: { params: Promise<{ id: string }> }) {
-  await requireAdmin();
+  const me = await requireAdmin();
   const detail = await matchDetail((await params).id);
   if (!detail) notFound();
   const { match, events, roster } = detail;
@@ -71,7 +71,7 @@ export default async function ApprovePage({ params }: { params: Promise<{ id: st
       {reports.length > 0 && (
         <section className="card border-amber-300">
           <h2 className="mb-2 font-bold">Nahlášené chyby ve výsledku</h2>
-          <ResultReports reports={reports} />
+          <ResultReports reports={reports} viewerEmail={me.email} />
         </section>
       )}
 

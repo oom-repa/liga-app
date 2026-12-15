@@ -5,20 +5,22 @@ import { db } from "@/lib/db";
 import { formatDateTime } from "@/lib/format";
 import { currentSeason, seasonGroups, seasonMatches, type AppUser } from "@/lib/queries";
 import { requireAdmin } from "@/lib/auth";
+import { visibleToDemo } from "@/lib/demo-scope";
 import Link from "next/link";
 
 export const metadata = { title: "Rozpis – Liga" };
 
 /** Rozpis zápasů: generování každý s každým, ruční zápas, přidělení rozhodčích. */
 export default async function AdminMatchesPage() {
-  await requireAdmin();
+  const me = await requireAdmin();
   const season = await currentSeason();
   if (!season) return <p>Nejdřív založte ligu a sezónu.</p>;
   const [matches, groups] = await Promise.all([seasonMatches(season.id), seasonGroups(season.id)]);
   const { rows } = await db().execute(
     sql`SELECT u.id::text AS id, u.name, u.email FROM neon_auth."user" u JOIN user_roles r ON r.user_id = u.id::text AND r.role = 'referee' ORDER BY u.name`,
   );
-  const referees = rows as AppUser[];
+  // Demo organizátor vidí v nabídce jen demo rozhodčí (ne skutečné účty).
+  const referees = visibleToDemo(me.email, rows as AppUser[]);
   const teams = groups.flatMap((g) => g.teams.map((t) => ({ ...t, group: g.name })));
 
   return (

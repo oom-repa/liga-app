@@ -4,6 +4,7 @@ import { AdminNav } from "./nav";
 import { MatchList } from "@/components/match-list";
 import { ResultReports } from "@/components/result-reports";
 import { db } from "@/lib/db";
+import { isDemoEmail, visibleToDemo } from "@/lib/demo-scope";
 import { currentSeason, resultReports, seasonGroups, seasonMatches, usersWithRoles } from "@/lib/queries";
 import { myRoles, ROLE_LABELS } from "@/lib/roles";
 import { matches, players, teams } from "@/lib/schema";
@@ -11,7 +12,7 @@ import { matches, players, teams } from "@/lib/schema";
 export const metadata = { title: "Organizátor – Liga" };
 
 export default async function AdminPage({ searchParams }: { searchParams: Promise<{ chyba?: string }> }) {
-  const { roles } = await myRoles();
+  const { user, roles } = await myRoles();
   if (!roles.includes("organizer")) {
     return (
       <div className="grid gap-3">
@@ -24,7 +25,10 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
   const season = await currentSeason();
   const { chyba } = await searchParams;
   const toApprove = season ? await seasonMatches(season.id, and(eq(matches.seasonId, season.id), eq(matches.status, "finished"))) : [];
-  const users = await usersWithRoles();
+  const viewer = user?.email ?? "";
+  const demoViewer = isDemoEmail(viewer);
+  // Demo organizátor (veřejné tlačítko „Vyzkoušet jako organizátor“) vidí jen demo účty, ne skutečné uživatele.
+  const users = visibleToDemo(viewer, await usersWithRoles());
   const reports = await resultReports();
   const teamList = season ? (await seasonGroups(season.id)).flatMap((g) => g.teams) : [];
   const playerList = teamList.length
@@ -44,11 +48,12 @@ export default async function AdminPage({ searchParams }: { searchParams: Promis
 
       <section className="card">
         <h2 className="mb-2 font-bold">Nahlášené chyby ve výsledcích</h2>
-        <ResultReports reports={reports} linkToMatch />
+        <ResultReports reports={reports} linkToMatch viewerEmail={viewer} />
       </section>
 
       <section className="card grid gap-3">
         <h2 className="font-bold">Uživatelé a role</h2>
+        {demoViewer && <p className="text-sm text-slate-500">V demu jsou vidět jen ukázkové účty.</p>}
         <table className="table">
           <tbody>
             {users.map((u) => (
