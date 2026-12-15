@@ -93,6 +93,9 @@ export function AuthForm({ mode }: { mode: "sign-in" | "sign-up" }) {
               <span className="text-sm text-slate-400">{account.login}</span>
             </button>
           ))}
+          <Link href="/o-demu" className="text-sm font-medium underline">
+            O tomto demu: co funguje, co je simulované a jak ho předvést
+          </Link>
           <p className="text-xs text-slate-400">
             Nebo ručně: jméno {DEMO_ACCOUNT_LIST.map((a) => a.login).join(", ")}, heslo {DEMO_PASSWORD_INPUT}
           </p>

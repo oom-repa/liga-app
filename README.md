@@ -50,6 +50,38 @@ Organizátoři lig, rozhodčí, kapitáni a hráči; veřejnost bez přihlášen
 - Rozhoduje, jestli prototyp ukáže podnikatelský potenciál nápadu.
 - Repo je veřejné: žádná tajemství, v seedu jen vymyšlená data.
 
+## Demo
+
+Stejný text je v appce na stránce **O tomto demu** (`/o-demu`, odkaz v hlavičce a na přihlašovací stránce; `app/o-demu/page.tsx`). Při změně upravit obojí.
+
+**K čemu appka slouží.** Amatérské fotbalové ligy dnes běží na papíře. Tady rozhodčí zapisuje zápas naklikáním v mobilu, kapitán nakliká sestavu, organizátor jedním klikem schválí výsledek a veřejnost hned vidí tabulky, střelce a živé skóre.
+
+**Role.** Veřejnost (bez přihlášení): tabulky, výsledky a rozpis, střelci, živé skóre. Demo účty (heslo „demo“, nebo tlačítka „Vyzkoušet jako …“ na přihlašovací stránce): rozhodčí Milan (`rozhodci.milan`) – zápis zápasu v mobilu; kapitán Karel (`kapitan.karel`) – soupiska a sestava FC Dřevěné Nohy; hráč Petr (`hrac.petr`) – účast a statistiky; organizátor (`organizator`) – schvalování zápisů, rozpis, role.
+
+**Co opravdu funguje**
+- Zápis zápasu rozhodčím v mobilu: start, poločasy a běžící čas, gól jedním klikem s výběrem čísla hráče, žlutá a červená s „virtuální kartou“ přes celý displej, penalta, vlastní gól, vrácení poslední události, odeslání.
+- Rozepsaný zápis je uložený v telefonu a přežije výpadek signálu i obnovení stránky.
+- Živé skóre pro veřejnost během zápasu (bez přihlášení).
+- Schválení zápisu organizátorem, oprava výsledku a okamžitý přepočet tabulky a střelců.
+- Kapitán: soupiska a sestava na zápas zaškrtáním, přehled potvrzené účasti.
+- Hráč: přijdu / nepřijdu, vlastní statistiky a porovnání s jiným hráčem.
+- Organizátor: rozpis každý s každým, přidělení rozhodčích, skupiny, týmy a role.
+- Tlačítko „Zpětná vazba“ na každé stránce – hlášení opravdu dojde autorovi.
+
+**Co je simulované nebo zatím chybí**
+- Liga, týmy, hráči i výsledky jsou vymyšlené.
+- Demo účty sdílí všichni návštěvníci; co kdo změní, uvidí i ostatní, dokud se data neobnoví.
+- Zápasy ukázkové sezóny se každý den samy vrátí do výchozího stavu: 1. kolo je odehrané před týdnem, 2. kolo se hraje dnes, 3. kolo za týden.
+- Registrace je jen pro pozvané; na vyzkoušení stačí tlačítka „Vyzkoušet jako …“.
+- Appka neposílá e-maily ani oznámení a neřeší platby.
+
+**Ukázka za pět minut**
+1. Bez přihlášení otevřete úvodní stránku: tabulky skupin, výsledky kol a střelci.
+2. Na přihlašovací stránce klikněte na „Vyzkoušet jako rozhodčí Milan“, otevřete dnešní zápas a odpískejte ho: Start, pár gólů, žlutá karta, konec poločasu, 2. poločas, konec, Odeslat. Živé skóre mezitím ukazuje stránka zápasu v jiném okně.
+3. Odhlaste se a zkuste „Vyzkoušet jako organizátor“: v části „Ke schválení“ otevřete odeslaný zápas a schvalte ho. Tabulka a střelci se hned přepočítají.
+4. „Vyzkoušet jako kapitán Karel“: v „Můj tým“ nastavte sestavu na příští zápas.
+5. „Vyzkoušet jako hráč Petr“: potvrďte účast a podívejte se na své statistiky.
+
 ## Role
 
 | Role | Kde | Co dělá |

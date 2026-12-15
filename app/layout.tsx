@@ -26,6 +26,9 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               {roles.includes("captain") && <Link href="/tym">Můj tým</Link>}
               {user && <Link href="/hrac">Hráč</Link>}
               {user && <Link href="/admin">{roles.includes("organizer") ? "Organizátor" : "Role"}</Link>}
+              <Link href="/o-demu" className="text-slate-500">
+                O demu
+              </Link>
             </nav>
             <span className="ml-auto text-sm">
               {user ? (
