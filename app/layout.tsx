@@ -9,7 +9,7 @@ export const metadata: Metadata = { title: "Liga – výsledky, tabulky, zápis 
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#0f172a" };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {
-  const { user, roles } = await myRoles();
+  const { user, roles, playerId } = await myRoles();
 
   return (
     <html lang="cs">
@@ -25,8 +25,8 @@ export default async function RootLayout({ children }: { children: React.ReactNo
               <Link href="/rychly-zapas">Rychlý zápas</Link>
               {roles.includes("referee") && <Link href="/rozhodci">Rozhodčí</Link>}
               {roles.includes("captain") && <Link href="/tym">Můj tým</Link>}
-              {user && <Link href="/hrac">Hráč</Link>}
-              {user && <Link href="/admin">{roles.includes("organizer") ? "Organizátor" : "Role"}</Link>}
+              {playerId && <Link href="/hrac">Hráč</Link>}
+              {roles.includes("organizer") && <Link href="/admin">Organizátor</Link>}
               <Link href="/o-demu" className="text-slate-500">
                 O demu
               </Link>

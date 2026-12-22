@@ -103,6 +103,7 @@ export function FeedbackWidget() {
   const [message, setMessage] = useState("");
   const [who, setWho] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
   useEffect(() => {
     const onOpen = (e: Event) => show((e as CustomEvent<OpenDetail>).detail);
@@ -123,10 +124,12 @@ export function FeedbackWidget() {
     setState("sending");
     localStorage.setItem(WHO_KEY, who);
     try {
-      await sendFeedback({ kind, context: open.context ?? "panel", message, who, matchId: open.matchId, ...browserContext() });
+      const result = await sendFeedback({ kind, context: open.context ?? "panel", message, who, matchId: open.matchId, ...browserContext() });
+      if (!result.ok) throw new Error(result.error);
       setMessage("");
       setState("sent");
-    } catch {
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Odeslání se nepovedlo, zkuste to znovu.");
       setState("error");
     }
   }
@@ -178,7 +181,7 @@ export function FeedbackWidget() {
                   <span className="text-xs text-slate-500">Přiloží se adresa stránky, prohlížeč a účet.</span>
                 </div>
                 <input value={who} onChange={(e) => setWho(e.target.value)} className="input" placeholder="Kdo jste? (nepovinné, např. jméno nebo tým)" />
-                {state === "error" && <p className="text-sm text-red-700">Odeslání se nepovedlo, zkuste to znovu.</p>}
+                {state === "error" && <p className="text-sm text-red-700">{error}</p>}
                 <button className="btn-primary py-2" disabled={state === "sending"}>
                   {state === "sending" ? "Odesílám…" : "Odeslat"}
                 </button>
