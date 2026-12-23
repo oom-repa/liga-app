@@ -33,12 +33,13 @@ export function InterestOffer({
   const [team, setTeam] = useState(teamName ?? "");
   const [note, setNote] = useState("");
   const [state, setState] = useState<"idle" | "sending" | "sent" | "error">("idle");
+  const [error, setError] = useState("");
 
   async function submit(event: React.FormEvent) {
     event.preventDefault();
     setState("sending");
     try {
-      await sendFeedback({
+      const result = await sendFeedback({
         kind: "idea",
         context,
         message: [`${title}: ${team || "bez názvu týmu"}`, note.trim()].filter(Boolean).join("\n\n"),
@@ -46,8 +47,10 @@ export function InterestOffer({
         extra: { [INTEREST_KEYS.team]: team.trim(), ...(teamId ? { [INTEREST_KEYS.teamId]: teamId } : {}), [INTEREST_KEYS.source]: source },
         ...browserContext(),
       });
+      if (!result.ok) throw new Error(result.error);
       setState("sent");
-    } catch {
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Nepovedlo se odeslat, zkuste to prosím znovu.");
       setState("error");
     }
   }
@@ -76,7 +79,7 @@ export function InterestOffer({
           {!teamName && <input value={team} onChange={(e) => setTeam(e.target.value)} required placeholder="Název týmu nebo ligy" className="input" />}
           <input value={contact} onChange={(e) => setContact(e.target.value)} required placeholder="E-mail nebo telefon, ať se můžeme ozvat" className="input" />
           <input value={note} onChange={(e) => setNote(e.target.value)} placeholder="Co by se vám hodilo nejvíc? (nepovinné)" className="input" />
-          {state === "error" && <p className="text-red-600">Nepovedlo se odeslat, zkuste to prosím znovu.</p>}
+          {state === "error" && <p className="text-red-600">{error}</p>}
           <button disabled={state === "sending"} className="btn-primary py-2.5 text-base">
             {state === "sending" ? "Odesílám…" : "Odeslat zájem"}
           </button>

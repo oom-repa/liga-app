@@ -1,11 +1,12 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { cookies } from "next/headers";
+import { cookies, headers } from "next/headers";
 import { db } from "@/lib/db";
 import { APP_LABEL, cleanRef, DEFAULT_FEEDBACK_REPO, issueBody, issueTitle, type FeedbackKind, type FeedbackRecord } from "@/lib/feedback-format";
 import { myRoles, ROLE_LABELS } from "@/lib/roles";
 import { feedback } from "@/lib/schema";
+import { GITHUB_TIMEOUT_MS, takeFeedbackSlot } from "@/lib/feedback-limit";
 
 export type FeedbackInput = {
   kind: FeedbackKind;
@@ -29,6 +30,8 @@ const cut = (v: string | undefined, n: number) => (v ?? "").slice(0, n);
  */
 export async function sendFeedback(input: FeedbackInput) {
   const { user, roles } = await myRoles();
+  const limited = await takeFeedbackSlot(db(), await headers(), user?.id);
+  if (limited) return { ok: false as const, error: limited };
   const record: FeedbackRecord = {
     kind: input.kind,
     context: cut(input.context, 40) || "panel",
@@ -57,7 +60,7 @@ export async function sendFeedback(input: FeedbackInput) {
     return null;
   });
   if (issueUrl) await db().update(feedback).set({ issueUrl }).where(eq(feedback.id, row.id));
-  return { ok: true };
+  return { ok: true as const };
 }
 
 async function createIssue(record: FeedbackRecord) {
@@ -66,6 +69,7 @@ async function createIssue(record: FeedbackRecord) {
   const repo = process.env.FEEDBACK_GITHUB_REPO || DEFAULT_FEEDBACK_REPO;
   const res = await fetch(`https://api.github.com/repos/${repo}/issues`, {
     method: "POST",
+    signal: AbortSignal.timeout(GITHUB_TIMEOUT_MS),
     headers: {
       Authorization: `Bearer ${token}`,
       Accept: "application/vnd.github+json",
